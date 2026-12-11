@@ -55,6 +55,7 @@ partner:
 final_review: false
 trajectories: []
 builds_on:
+- Three.js 0.160.1 for the interactive diagrams (https://threejs.org). DM Sans and Instrument Serif distributed by Fontsource 5.3.1. License notices accompany the local assets.
 - Qwen/Qwen3.5-4B, revision 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a (https://huggingface.co/Qwen/Qwen3.5-4B)
 - White Circle Halo training and public Hopper and vLLM images (https://github.com/whitecircle/halo)
 - NASA TESS SPOC two-minute light curves, MAST (https://archive.stsci.edu/missions-and-data/tess)

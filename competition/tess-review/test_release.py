@@ -51,3 +51,30 @@ class ReleaseTests(unittest.TestCase):
         wrong[0]["sha256"] = "two"
         with self.assertRaisesRegex(ValueError, "chart"):
             evaluate_answers(records, labels, wrong, "adapter")
+
+
+class ShowcaseTests(unittest.TestCase):
+    def test_interactive_dips_match_downloadable_measurements(self):
+        import csv  # noqa: PLC0415
+        from html.parser import HTMLParser  # noqa: PLC0415
+
+        class Events(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.values = []
+
+            def handle_starttag(self, tag, attrs):
+                row = dict(attrs)
+                if tag == "button" and "data-time" in row:
+                    self.values.append((row["aria-label"], row["data-time"], row["data-depth"], row["data-sap"]))
+
+        page = HERE / "showcase"
+        parser = Events()
+        parser.feed((page / "index.html").read_text())
+        with (page / "tic-288228837.csv").open() as stream:
+            expected = [
+                ("Dip " + row["event"], row["predicted_BTJD_TDB"], row["DET_depth_ppm"], row["SAP_depth_ppm"])
+                for row in csv.DictReader(stream)
+            ]
+        self.assertEqual(len(expected), 10)
+        self.assertEqual(parser.values, expected)
