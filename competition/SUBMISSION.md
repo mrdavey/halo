@@ -1,45 +1,21 @@
-# Submission
+# Reviewing TESS transits with Qwen3.5-4B
 
-<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
-update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
+**Track** Hugging Face post-training (`ft-hf`), with Modal for training and evaluation.
 
-## Track
+**Team lead** @mrdavey (solo)
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+**Intended public branch** `mrdavey/halo` → `codex/qwen4b-release`
 
-## What changed and why
+**Status** Private release candidate.
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+Eclipsing binaries can mimic transiting planets. We used Halo to train a rank-16 LoRA adapter to read two visits of TESS photometry at a supplied orbit. One H100 trained on 408 charts from 102 stars in 194 seconds. We reserved another 34 stars for monitoring and 64 previously unseen stars for a blind comparison.
 
-## Result
+Across three inference seeds, mean ROC AUC was **0.9329 for the adapter, 0.6440 for untuned Qwen and 0.9863 for the numerical reviewer**. The trained-minus-base difference was 0.2889 with a recorded 95% interval of 0.1646–0.4178. On a separate weaker-signal sample, base and adapter each retained 31 of 33 planets. The number of retained binaries fell from 154 to 72 out of 164. The numerical reviewer retained 32 planets and 40 binaries. The model is advisory.
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+**Platforms used.** Modal ran Halo training and vLLM inference. The original training job cost $0.2491. The three-seed evaluation cost $0.3866. Hugging Face supplied the Qwen base model and Datasets library.
 
-## How to reproduce
-
-```bash
-# the one command from run.command in submission.yaml
-```
-
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
-
-## What it builds on
-
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
-
-## Limits
-
-<!-- Where it does not help, what it costs, what you did not test. -->
+[Reproduction commands](tess-review/README.md) · [Measured results](tess-review/evidence/results.json) · [Writeup and independent timing case study](tess-review/showcase/index.html) · [Manifest and third-party credits](submission.yaml)
 
 ## Acknowledgment
 
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
-
-- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->
+- Rules read and accepted by: @mrdavey, 2026-12-08

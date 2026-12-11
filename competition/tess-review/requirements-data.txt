@@ -1,0 +1,8 @@
+# Use Python 3.12. Public FITS reconstruction and byte-identical Arrow export.
+numpy==2.5.5
+scipy==1.18.1
+pillow==13.0.0
+datasets==5.0.1
+pyarrow==26.0.1
+astropy==8.0.3
+requests==2.34.2
