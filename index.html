@@ -19,7 +19,7 @@
         <nav aria-label="On this page">
           <a href="#review">Results</a
           ><a href="#tic-288228837">Candidate study</a
-          ><a href="#platforms">Platforms used</a>
+          ><a href="#platforms">Platforms used</a><a href="#reproduce">Methods</a>
         </nav>
       </div>
     </header>
@@ -86,13 +86,18 @@
               different planets. This was a test on labelled signals, not a discovery.
             </p>
           </aside>
+          <nav class="story-map" aria-label="Read the evidence in order">
+            <a href="#review"><span>01 · Model results</span><strong>See what training changed</strong></a>
+            <a href="#tic-288228837"><span>02 · Telescope follow-up</span><strong>See what repeated in TESS</strong></a>
+            <a href="#reproduce"><span>03 · Reproducibility</span><strong>Check the method and next steps</strong></a>
+          </nav>
         </div>
       </section>
       <section class="chapter" id="review">
         <div class="wrap">
           <header class="chapter-head">
-            <p class="kicker">TESS · Weak signals</p>
-            <h2>What changed in the review queue?</h2>
+            <p class="kicker">01 · Model results</p>
+            <h2>Training cut Qwen’s follow-up queue</h2>
           </header>
           <p class="tldr">
             <b>TL;DR</b> On 197 weaker signals, trained Qwen passed 82 fewer
@@ -131,7 +136,21 @@
               </div>
             </div>
           </div>
-          <table id="weaker">
+          <figure class="evidence-viz" id="queue-map" hidden aria-labelledby="queue-map-label">
+            <figcaption>
+              <strong id="queue-map-label">One dot, one star</strong>
+              <span>The map follows the reviewer selected above.</span>
+            </figcaption>
+            <div class="viz-stage" id="queue-stage" aria-hidden="true">
+              <div class="viz-placeholder">Use the counts or the comparison table.</div>
+            </div>
+            <ul class="viz-legend" aria-label="Dot legend">
+              <li><i class="is-planet"></i> Known planet queued</li>
+              <li><i class="is-binary"></i> Eclipsing binary queued</li>
+              <li><i class="is-held"></i> Not queued</li>
+            </ul>
+          </figure>
+          <table id="weaker" data-planets="33" data-binaries="164">
             <caption>
               Weaker TESS signals · 197 stars
             </caption>
@@ -183,8 +202,8 @@
       <section class="chapter" id="blind-test">
         <div class="wrap">
           <header class="chapter-head">
-            <p class="kicker">Independent test · 64 stars</p>
-            <h2>Does the ranking hold up?</h2>
+            <p class="kicker">01 · Separate test on 64 stars</p>
+            <h2>The numerical reviewer still led</h2>
           </header>
           <p class="tldr">
             <b>TL;DR</b> Given one planet and one eclipsing binary from 64 stars
@@ -260,7 +279,7 @@
       >
         <div class="wrap">
           <header class="chapter-head">
-            <p class="kicker">Candidate study · TIC 288228837</p>
+            <p class="kicker">02 · Telescope follow-up · TIC 288228837</p>
             <h2 id="candidate-heading">Ten dips, two years later</h2>
           </header>
           <p class="tldr">
@@ -269,27 +288,30 @@
             alert’s timing evidence, but it does not identify which star dimmed
             or validate a planet.
           </p>
-          <div class="split">
-            <div>
-              <h3>Make the prediction first</h3>
-              <p>
-                TESS-SPOC had already flagged a signal every 2.6581273 days in
-                sector 57. Our source-selection model, a gradient-boosted tree,
-                picked the bright star as the likely source. Transit Least
-                Squares fitted nine early dips. We saved its 2.65842030-day
-                forecast before opening sector 84.
-              </p>
+          <figure class="evidence-viz" id="forecast-story" aria-labelledby="forecast-story-label">
+            <figcaption>
+              <strong id="forecast-story-label">What we knew, and when</strong>
+              <span>Sequence only; spacing is not a time scale.</span>
+            </figcaption>
+            <div class="viz-stage" id="story-stage" hidden aria-hidden="true">
+              <div class="viz-placeholder story-placeholder"><i></i><i></i><i></i></div>
             </div>
-            <div>
-              <h3>Check a later visit</h3>
-              <p>
-                All ten covered windows dimmed in two reductions of the same
-                exposures. The original alert, TLS and Box Least Squares all
-                passed. This is a timing and source check. Qwen’s classification
-                scores come from separate experiments.
-              </p>
+            <div class="pills story-steps" id="forecast-steps" role="group" aria-label="Follow the forecast" hidden>
+              <button type="button" aria-pressed="true">1. Fit early dips</button>
+              <button type="button" aria-pressed="false">2. Save prediction</button>
+              <button type="button" aria-pressed="false">3. Check later data</button>
             </div>
-          </div>
+            <ol class="story-evidence">
+              <li><strong>Fit early dips.</strong> TESS-SPOC had already flagged a
+                2.6581273-day signal in sector 57. We selected the bright star as
+                the likely source and fitted nine early dips with Transit Least Squares.</li>
+              <li><strong>Save the prediction.</strong> We recorded the 2.65842030-day
+                forecast before opening sector 84. The later data did not set those times.</li>
+              <li><strong>Check later data.</strong> All ten covered windows dimmed in
+                two reductions of the same exposures. The original alert, Transit
+                Least Squares and Box Least Squares all passed. This was not a Qwen test.</li>
+            </ol>
+          </figure>
           <div class="event-panel" hidden>
             <div class="event-heading">
               <h3>Explore the ten dips</h3>
@@ -534,7 +556,7 @@
       <section class="chapter" id="reproduce">
         <div class="wrap">
           <header class="chapter-head">
-            <p class="kicker">Methods and code</p>
+            <p class="kicker">03 · Methods and code</p>
             <h2>Reproduce the scores</h2>
           </header>
           <p class="tldr">
@@ -549,8 +571,9 @@
 python scripts/stride_review_grade.py
 python scripts/stride_review_weak_grade.py verify</code></pre>
           <p>
-            The base and trained reviewers see the same anonymous charts. The
-            three inference seeds are 43, 44 and 45.
+            The 64-star test used identical anonymous charts for base and
+            trained reviewers, with inference seeds 43, 44 and 45. The
+            separate 197-star check used seed 43 only.
           </p>
           <aside class="meaning">
             <h3>What does this mean?</h3>
