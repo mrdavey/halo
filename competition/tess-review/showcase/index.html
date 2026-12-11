@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#081923" />
-    <title>Halo Search · Reviewing TESS transits</title>
+    <title>Halo Search · Qwen post-training results for the Halo Competition</title>
     <link rel="stylesheet" href="results.css" />
     <script defer src="assets/three.min.js"></script>
     <script defer src="results.js"></script>
@@ -30,13 +30,14 @@
           <div class="hero-grid">
             <div class="intro">
               <p class="kicker">
-                White Circle Halo Competition <i></i> TESS photometry
+                Halo Competition <i></i> Hugging Face post-training + Modal
               </p>
-              <h1>Reading the <em>dips</em><br />in starlight.</h1>
+              <h1>82 fewer<br /><em>false alarms.</em></h1>
               <p class="tldr">
-                <b>TL;DR</b> On weaker TESS signals, our trained Qwen model sent
-                82 fewer stellar eclipses for follow-up than the original Qwen.
-                Both kept 31 of 33 known planets.
+                <b>TL;DR</b> We fine-tuned Qwen3.5-4B with Halo on one Modal H100.
+                On 197 weaker TESS signals, the trained model sent 72 eclipsing
+                binaries for follow-up, down from 154 with base Qwen. Both kept
+                31 of 33 known planets.
               </p>
               <a class="action" href="#review"
                 >Explore the results <span aria-hidden="true">↓</span></a
@@ -77,10 +78,12 @@
           <aside class="meaning">
             <h3>What does this mean?</h3>
             <p>
-              A telescope measures the combined light in its view. Two stars can
-              produce a dip that looks like a planet crossing one star. Once a
-              search supplies a possible orbit, an astronomer can use repeat
-              visits to decide which explanation deserves a closer look.
+              Two stars eclipsing each other can mimic a planet passing in
+              front of its star. Each false alarm takes an astronomer’s time
+              to investigate. On this sample, training would have shortened
+              Qwen’s follow-up list from 185 stars to 103 while retaining
+              the same number of known planets. The two versions missed
+              different planets.
             </p>
           </aside>
         </div>
@@ -89,7 +92,7 @@
         <div class="wrap">
           <header class="chapter-head">
             <p class="kicker">TESS · Weak signals</p>
-            <h2>82 fewer false alarms</h2>
+            <h2>What changed in the review queue?</h2>
           </header>
           <p class="tldr">
             <b>TL;DR</b> On 197 weaker signals, trained Qwen passed 82 fewer
@@ -184,9 +187,10 @@
             <h2>Does the ranking hold up?</h2>
           </header>
           <p class="tldr">
-            <b>TL;DR</b> On stars held out of training, tuned Qwen ranked a
-            planet above a binary about 93% of the time. The numerical reviewer
-            did so about 99% of the time.
+            <b>TL;DR</b> Given one planet and one eclipsing binary from 64 stars
+            held out of training, base Qwen ranked the planet higher about 64%
+            of the time. After training, that rose to 93%. The numerical
+            reviewer reached 99% on the same stars.
           </p>
           <div class="split">
             <div>
@@ -562,7 +566,7 @@ python scripts/training/sft.py competition/tess-review/train.yaml</code></pre>
     </main>
     <footer>
       <div class="wrap">
-        <span>Team lead: @mrdavey</span><a href="#overview">Back to top ↑</a>
+        <span>Team lead: @mrdavey · <a href="https://dayze.ro/david">David’s website</a></span><a href="#overview">Back to top ↑</a>
       </div>
     </footer>
   </body>
