@@ -1,12 +1,32 @@
 import copy
+import io
 import unittest
 
-from build import HERE, check_split, read_json
+import numpy as np
+from astropy.io import fits
+from build import HERE, check_split, read_json, read_visit
 from stride_review_eval import evaluate_answers
 from verify import verify
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_fits_measurements_retain_sector_for_two_visit_chart(self):
+        time = np.arange(6000) / 720
+        flux = 10000 + np.random.default_rng(42).normal(size=len(time))
+        primary = fits.PrimaryHDU()
+        primary.header["TICID"] = 123
+        primary.header["SECTOR"] = 45
+        columns = [
+            fits.Column(name=name, format="D", array=array)
+            for name, array in (("TIME", time), ("PDCSAP_FLUX", flux), ("SAP_FLUX", flux))
+        ]
+        columns.append(fits.Column(name="QUALITY", format="J", array=np.zeros(len(time), dtype=int)))
+        stream = io.BytesIO()
+        fits.HDUList([primary, fits.BinTableHDU.from_columns(columns)]).writeto(stream)
+        visit = read_visit(stream.getvalue(), {"sector": 45}, {"tic": "123", "period": 2, "epoch": 1, "width": 0.1})
+        self.assertEqual(visit["sector"], 45)
+        self.assertGreater(len(visit["events"]), 0)
+
     def test_registered_outputs(self):
         verify()
 

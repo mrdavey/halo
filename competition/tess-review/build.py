@@ -28,6 +28,16 @@ def check_split(sources):
         raise ValueError("A star is missing or repeated across the frozen splits")
 
 
+def read_visit(data, product, row):
+    with fits.open(io.BytesIO(data), memmap=False) as h:
+        if int(h[0].header["TICID"]) != int(row["tic"]) or h[0].header["SECTOR"] != product["sector"]:
+            raise ValueError("Unexpected star or sector")
+        a = h[1].data
+        t, p, s = (np.array(a[k], float) for k in ("TIME", "PDCSAP_FLUX", "SAP_FLUX"))
+        good = (a["QUALITY"] == 0) & np.isfinite(t) & np.isfinite(p) & np.isfinite(s) & (p > 0) & (s > 0)
+        return {**product, **measure(t[good], p[good], s[good], row)}
+
+
 def from_archive(item):
     key, row = item
     visits = []
@@ -48,13 +58,7 @@ def from_archive(item):
             except (OSError, ValueError) as error:
                 if url == urls[-1]:
                     raise RuntimeError(f"Unable to verify {filename}") from error
-        with fits.open(io.BytesIO(data), memmap=False) as h:
-            if int(h[0].header["TICID"]) != int(row["tic"]) or h[0].header["SECTOR"] != product["sector"]:
-                raise ValueError("Unexpected star or sector")
-            a = h[1].data
-            t, p, s = (np.array(a[k], float) for k in ("TIME", "PDCSAP_FLUX", "SAP_FLUX"))
-            good = (a["QUALITY"] == 0) & np.isfinite(t) & np.isfinite(p) & np.isfinite(s) & (p > 0) & (s > 0)
-            visits.append(measure(t[good], p[good], s[good], row))
+        visits.append(read_visit(data, product, row))
     return key, visits
 
 
