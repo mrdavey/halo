@@ -1,0 +1,14 @@
+.guide-head {background:var(--night);color:var(--paper);padding:clamp(36px,6vw,80px) 0}
+.guide-head h1 {font-size:clamp(3rem,8vw,6.8rem);margin:.18em 0;letter-spacing:-.045em}
+.guide-head .kicker,.identity {color:#b4dbce}
+.guide-head .identity {margin-top:1.2rem;font-variant-numeric:tabular-nums}
+.observer .chapter {padding:clamp(32px,5vw,62px) 0}
+.observer h2 {margin-bottom:20px}
+.chart-pair {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px}
+.chart-pair figure img {width:100%;border:1px solid var(--line);border-radius:12px}
+.table-scroll {overflow:auto;margin:20px 0}
+.table-scroll td,.table-scroll th {white-space:nowrap;text-align:left}
+.table-scroll:focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+.guide-steps {max-width:76ch;padding-left:1.5em}
+.guide-steps li {padding-left:.4em;margin-bottom:1em}
+@media print {.table-scroll {overflow:visible}.table-scroll td,.table-scroll th {font-size:9pt;padding:5px}.guide-head{color:var(--ink);background:white}.guide-head .identity,.guide-head .kicker{color:var(--ink)}.guide-head{padding:0}.observer .chapter{break-inside:auto}.chart-pair figure{break-inside:avoid}}
