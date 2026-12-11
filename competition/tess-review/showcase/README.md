@@ -13,6 +13,6 @@ Open index.html directly to preview the writeup. This directory is a static Hugg
 
 The accompanying CSV lists the ten frozen event times shown in the figure.
 
-Each section gives a short takeaway and explains how an observer could use the evidence. The transit and telescope-resolution illustrations are schematics. The event picker uses the archived measured depths. Open the HTML directly or serve this folder as a static site. All runtime assets are local. WebGL adds 3D rendering, with HTML/CSS illustrations when it is unavailable. The crossing pauses offscreen and in background tabs. Reduced-motion mode starts paused and disables parallax.
+The closing “Where to from here?” section gives observers, data contributors and model developers five projects they can take on. Each section gives a short takeaway and explains how an observer could use the evidence. The transit and telescope-resolution illustrations are schematics. The event picker uses the archived measured depths. Open the HTML directly or serve this folder as a static site. All runtime assets are local. WebGL adds 3D rendering, with HTML/CSS illustrations when it is unavailable. The crossing pauses offscreen and in background tabs. Reduced-motion mode starts paused and disables parallax.
 
 The bundled Three.js 0.160.1 distribution uses the MIT license. DM Sans (Fontsource 5.3.1) and Instrument Serif (Fontsource 5.3.1) use the SIL Open Font License. License notices are in assets/.

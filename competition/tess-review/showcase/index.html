@@ -563,6 +563,71 @@ python scripts/training/sft.py competition/tess-review/train.yaml</code></pre>
           </aside>
         </div>
       </section>
+      <section class="chapter" id="where-next" aria-labelledby="where-next-title">
+        <div class="wrap">
+          <header class="chapter-head">
+            <h2 id="where-next-title">Where to from here?</h2>
+          </header>
+          <p class="tldr">
+            <b>TL;DR</b> An observer can help identify which star dimmed.
+            With public data alone, others can build an observing guide or test
+            whether a better-trained reviewer earns its place in a follow-up queue.
+          </p>
+          <div class="next-projects">
+            <article>
+              <h3>Catch TIC 288228837 in the act</h3>
+              <p>Use the best available orbital timing to plan a two-color
+                observation of a full dip. Choose a telescope that can separate
+                the bright target from the faint feature about one arcsecond
+                northeast. A dip localized to that neighbor would identify
+                contamination. A dip on the bright star would give observers a
+                reason to measure its wobble with precision spectroscopy.</p>
+              <a class="textlink" href="#tic-288228837">See the candidate evidence</a>
+            </article>
+            <article>
+              <h3>Build a handoff for observers</h3>
+              <p>Start with the ten measured events. Add a sky chart marking
+                both sources, links to the original exposures, and a calendar
+                of future dips with timing uncertainties. Preserve the original
+                forecast alongside any updated fit. An observer should be able
+                to pick a night, identify the target and report which source changed.</p>
+              <a class="textlink" href="tic-288228837.csv" download>Get the ten-event CSV</a>
+            </article>
+            <article>
+              <h3>Teach the 4B model with more varied stars</h3>
+              <p>Add labeled examples of shallow planets and binaries that mimic
+                them. Keep every visit from a given star in one split. Compare the
+                new adapter with the current 4B adapter on untouched stars.
+                Count how many binaries each rejects while keeping the same known
+                planets. Record which planets each model misses.</p>
+            </article>
+            <article>
+              <h3>Find out whether a larger Qwen is worth the cost</h3>
+              <p>Train a larger Qwen on the same charts as the 4B model. Give
+                both the same held-out stars and the same number of review slots.
+                Count the planets that reach those slots and record GPU time and
+                cost. A team could then judge the price of each extra recovery,
+                or choose the smaller model if the larger one adds none.</p>
+            </article>
+            <article>
+              <h3>Test whether Qwen helps find a new candidate</h3>
+              <p>Give the numerical reviewer and the numerical-plus-Qwen reviewer
+                the same proposed orbits on fresh stars. Allow two follow-up slots
+                per star. Save each predicted transit time before opening the next
+                telescope visit. For any repeat, check which star dimmed and whether
+                the signal was already reported. Publish the outcomes from both
+                queues, including failed predictions.</p>
+            </article>
+          </div>
+          <aside class="meaning">
+            <h3>What does this mean?</h3>
+            <p>A resolved observation could settle which star is responsible for
+              this signal. A fair model comparison could tell a survey team whether
+              adding Qwen puts an extra planet within reach of its existing
+              observing time. Either result would help decide where to point a telescope.</p>
+          </aside>
+        </div>
+      </section>
     </main>
     <footer>
       <div class="wrap">
