@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#081923" />
-    <title>Halo Search · Qwen post-training results for the Halo Competition</title>
+    <title>Halo Search · TESS transit vetting results for the Halo Competition</title>
     <link rel="stylesheet" href="results.css?v=bc25e9046d" />
     <script defer src="assets/three.min.js"></script>
     <script defer src="results.js?v=950de8b416"></script>
@@ -37,7 +37,8 @@
                 <b>TL;DR</b> We fine-tuned Qwen3.5-4B with Halo on one Modal H100.
                 On 197 weaker TESS signals, the trained model sent 72 eclipsing
                 binaries for follow-up, down from 154 with base Qwen. Both kept
-                31 of 33 known planets. The numerical reviewer still did better.
+                31 of 33 known planets. At a fixed review budget, no model-assisted
+                queue beat the numerical reviewer.
               </p>
               <a class="action" href="#review"
                 >Explore the results <span aria-hidden="true">↓</span></a
@@ -265,11 +266,52 @@
               to inspect first. The numerical reviewer uses 14 measurements,
               including whether the dip repeats across visits or a second dip
               appears elsewhere in the orbit. Adding Qwen lowered the numerical
-              score from 0.9863 to 0.9761. Keep the numerical ranking first on
-              this evidence. Before adding Qwen to that queue, test whether it
-              rescues more real planets at the same number of reviews.
+              score from 0.9863 to 0.9761. The <a href="#review-budget">fixed-budget
+              comparison</a> below also favors keeping the numerical ranking first.
             </p>
           </aside>
+        </div>
+      </section>
+      <section id="review-budget" class="chapter" aria-labelledby="review-budget-title">
+        <div class="wrap">
+          <header class="chapter-head">
+            <p class="kicker">Same follow-up budget · 197 archived signals</p>
+            <h2 id="review-budget-title">Which reviewer helps an astronomer?</h2>
+          </header>
+          <p class="tldr">
+            <b>TL;DR</b> Keep the numerical queue first. The trained Qwen
+            shortlist recovered a different known planet without increasing the total.
+          </p>
+          <div class="split">
+            <div>
+              <h3>Keep the first 15, test the last five</h3>
+              <p>
+                We kept the numerical reviewer’s first 15 targets, then let each
+                model pick the last five on the same set. Qwen added one planet the
+                numerical queue missed and displaced one it would have found.
+                No model-assisted queue beat the numerical screen.
+              </p>
+              <p>
+                When instead giving every method five extra reviews after the
+                first 20 numerical picks, continuing the numerical list, using
+                Qwen and averaging three models’ ranks each added three known
+                planets. The consensus found two different ones, not two extra
+                recoveries. These are retrospective tests, not new discoveries.
+              </p>
+            </div>
+            <div class="panel">
+              <table>
+                <caption>Known planets reached with 20 reviews</caption>
+                <thead><tr><th scope="col">Queue</th><th scope="col">Planets</th></tr></thead>
+                <tbody>
+                  <tr class="selected"><th scope="row">Numerical only</th><td>17</td></tr>
+                  <tr><th scope="row">Numerical + chart-trained Qwen</th><td>17</td></tr>
+                  <tr><th scope="row">Numerical + tuned Muse</th><td>15</td></tr>
+                  <tr><th scope="row">Numerical + tuned Inkling</th><td>14</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </section>
       <section
@@ -625,12 +667,12 @@ python scripts/stride_review_weak_grade.py verify</code></pre>
                 planets. Record which planets each model misses.</p>
             </article>
             <article>
-              <h3>Compare model families on equal terms</h3>
-              <p>Compare base and tuned models with the same held-out stars,
-                numerical baseline and number of review slots. Record known
-                planets retained, binaries sent for follow-up and training cost.
-                Treat new pilots as separate experiments until they complete
-                that paired evaluation.</p>
+              <h3>Test the second opinion on new stars</h3>
+              <p>The archived queue showed that models can surface different
+                signals, but not increase yield. Pre-register a fresh panel and
+                review budget before testing whether a second opinion would
+                help a survey on targets it hasn’t already seen.</p>
+              <a class="textlink" href="#review-budget">See the fixed-budget result</a>
             </article>
             <article>
               <h3>Test whether Qwen helps find a new candidate</h3>
