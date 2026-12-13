@@ -38,6 +38,20 @@ class ReportTests(unittest.TestCase):
                 if url.startswith("https://"):
                     self.assertNotIn("blob/codex/", url)
                     self.assertNotIn("tree/codex/", url)
+                    if url.startswith("https://github.com/mrdavey/halo/"):
+                        ref, _, fragment = url.partition("#")
+                        kind, name = ref.split("/halo-showcase-pages", 1)
+                        target = (ROOT / name.lstrip("/")).resolve()
+                        self.assertTrue(target.is_relative_to(ROOT), url)
+                        if kind.endswith("/blob"):
+                            self.assertTrue(target.is_file(), url)
+                        else:
+                            self.assertTrue(
+                                kind.endswith("/tree") and target.is_dir(), url
+                            )
+                            if fragment:
+                                guide = (target / "README.md").read_text().lower()
+                                self.assertIn("## " + fragment.replace("-", " "), guide)
                     continue
                 name, _, fragment = url.partition("#")
                 target = (

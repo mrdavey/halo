@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="After training on numerical TESS measurements, Meta Muse Glimmer 30B improved on charts but tied on numbers. Explore the results for 64 stars.">
   <title>How Muse reads a transit · Halo Search</title>
   <link rel="stylesheet" href="muse.css?v=29c089ebdd">
   <script src="matrix.js" defer></script>
@@ -143,7 +144,7 @@ python3 verify/replay.py</code></pre>
     </section>
     <section id="platforms" class="wrap">
       <h2>Platforms used</h2>
-      <p class="tldr"><b>TL;DR</b> One Modal B300 ran Halo 1.3.1 training and the paired comparisons. The training log covered 305 seconds, including 25.81 seconds in the trainer. Hugging Face hosts <a href="https://huggingface.co/meta-models/Muse-Glimmer-30B/tree/1297fd7dfeac4598948a5d15886968435c81c2b7">Meta’s Muse Glimmer 30B</a>, our adapter, data and this static Space. GitHub hosts the code. Codex assisted with implementation and analysis.</p>
+      <p class="tldr"><b>TL;DR</b> One Modal B300 ran Halo 1.3.1 training and the paired comparisons. The training log covered 305 seconds, including 25.81 seconds in the trainer. Hugging Face hosts <a href="https://huggingface.co/meta-models/Muse-Glimmer-30B/tree/1297fd7dfeac4598948a5d15886968435c81c2b7">Meta’s Muse Glimmer 30B</a>. GitHub hosts this report, the saved scores and the code to recalculate them. Codex assisted with implementation and analysis.</p>
       <p>Our CPU pipeline used <a href="https://archive.stsci.edu/missions-and-data/tess">NASA TESS SPOC light curves</a> from MAST with labels and orbits adapted from Martinho et al., <a href="https://doi.org/10.5281/zenodo.15466293">ExoMiner++ v1.0.0</a>, CC BY 4.0. The companion Qwen study used the same evaluation stars.</p>
       <aside class="meaning"><h3>What this means</h3><p>The interactive grid runs locally using saved scores. It needs no signed-in account or live model server.</p></aside>
     </section>
