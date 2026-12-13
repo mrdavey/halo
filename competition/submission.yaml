@@ -31,6 +31,12 @@ result:
   - {label: "Inference seed 43", baseline: 0.64404296875, value: 0.93701171875}
   - {label: "Inference seed 44", baseline: 0.64404296875, value: 0.9326171875}
   - {label: "Inference seed 45", baseline: 0.64404296875, value: 0.92919921875}
+  - {label: "Primary planets retained of 32, mean", baseline: 30, value: 29}
+  - {label: "Primary binaries passed of 32, mean", baseline: 29, value: 11}
+  - {label: "Transfer planets retained of 33, seed 43", baseline: 31, value: 31}
+  - {label: "Transfer binaries passed of 164, seed 43", baseline: 154, value: 72}
+  - {label: "Planets in 20 reviews, numerical vs Qwen-assisted", baseline: 17, value: 17}
+  - {label: "Planets in 25 reviews, numerical vs Qwen-assisted", baseline: 20, value: 20}
 optimization:
   category: ''
   dataset: ''
@@ -50,7 +56,7 @@ finetune:
 partner:
   used: >-
     Modal ran one H100 for Halo training ($0.2491), paired vLLM inference ($0.3866)
-    and a separate weaker-signal test ($0.1333). The jobs reused one adapter.
+    and a separate weaker-signal test ($0.1333). A shared volume let both evaluations reuse the same adapter.
   url: https://github.com/mrdavey/halo/blob/codex/qwen4b-release/competition/tess-review/modal_entry.py
   video: ''
 final_review: false
@@ -81,7 +87,8 @@ artifacts:
 agents:
 - {name: Codex, model: GPT-6}
 notes: >-
-  Use the training image in competition/tess-review/hopper.Dockerfile with TileLang 0.1.16.
+  In stock Hopper 1.3.0 run python3 -m pip install tilelang==0.1.16 and export PYTHONPATH="$PWD".
+  Use the stock vllm-0.32.0-1.3.0 image for scoring. See competition/tess-review/README.md for fresh panels.
   Training time is the original Halo subprocess, excluding staging. The launcher restores the same
   shards and changes only paths. Use Qwen/Qwen3.5-4B or daveytea/halo-tess-qwen35-4b as MODEL.
   Run python competition/tess-review/compare.py for paired inference.
@@ -91,6 +98,8 @@ limitations: >-
   On a separate 197-star diagnostic at seed 43, both Qwen versions kept 31 of 33 planets,
   with different misses. Binary acceptances fell from 154 to 72 out of 164.
   The numerical model kept 32 and accepted 40. The supplied clocks preclude a discovery claim.
+  At 20 slots both the numerical and Qwen-assisted rankings kept 17 planets. The separate
+  TIC 288228837 study checked an existing alert with a different pipeline.
   General capability retention has not been measured. The six-model comparison
   reuses archived stars and is exploratory. Only the 102-update Qwen fit is nominated here.
 extra:

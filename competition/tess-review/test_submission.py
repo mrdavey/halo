@@ -8,7 +8,9 @@ from unittest.mock import patch
 
 import yaml
 from build import HERE, check_split, read_json
+from charts import PROMPT
 from hub import HUB, snapshot
+from score import check_fresh, main
 from stride_review_eval import MODEL, REVISION, SEEDS, digest, evaluate
 from verify import EVIDENCE, PANEL, TRANSFER, paired_scores, panel_metadata, read, review_budget
 
@@ -23,13 +25,19 @@ class SubmissionTests(unittest.TestCase):
         result = manifest["result"]
         self.assertEqual(result["repeats"], len(SEEDS))
         scores = read("results.json")
-        for point, seed in zip(result["points"], SEEDS, strict=True):
+        for point, seed in zip(result["points"][: len(SEEDS)], SEEDS, strict=True):
             row = scores["seeds"][str(seed)]
             self.assertEqual(
                 (point["baseline"], point["value"]), (row["base"]["roc_area"], row["trained"]["roc_area"])
             )
         for field, arm in (("baseline", "base"), ("value", "trained")):
             self.assertEqual(result[field], scores["mean"][arm]["roc_area"])
+        transfer = read("transfer.json")["all"]["accepted"]
+        reviews = read("graded.json")["reviews"]
+        counts = [(scores["mean"]["base"][k], scores["mean"]["trained"][k]) for k in ("planets", "binaries")]
+        counts.extend((transfer["base"][k], transfer["trained"][k]) for k in ("planet", "binary"))
+        counts.extend((reviews[n]["logistic"]["count"], reviews[n]["qwen-chart"]["count"]) for n in ("20", "25"))
+        self.assertEqual([(p["baseline"], p["value"]) for p in result["points"][len(SEEDS) :]], counts)
         for name in manifest["artifacts"]:
             self.assertTrue((HERE.parents[1] / name).is_file(), name)
 
@@ -49,6 +57,55 @@ class SubmissionTests(unittest.TestCase):
     def test_transfer_results_cannot_replace_primary_panel(self):
         with self.assertRaisesRegex(ValueError, "Changed evaluation panel"):
             panel_metadata(EVIDENCE / "transfer-panel.json", PANEL)
+
+    def test_fresh_panels_reject_reused_charts_and_prompt_drift(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manifest = Path(directory) / "manifest.json"
+            data = read("panel.json")
+            for source in ("panel.json", "transfer-panel.json"):
+                with self.assertRaisesRegex(ValueError, "distinct"):
+                    check_fresh(EVIDENCE / source)
+            data["records"] = {key: {"sha256": digest(key.encode())} for key in data["labels"]}
+            data["records"]["view-0001"] = data["records"]["view-0000"]
+            manifest.write_text(json.dumps(data))
+            with self.assertRaisesRegex(ValueError, "distinct"):
+                check_fresh(manifest)
+            data["prompt"] = digest(b"different")
+            manifest.write_text(json.dumps(data))
+            with self.assertRaisesRegex(ValueError, "prompt"):
+                check_fresh(manifest)
+
+    def test_new_seed_and_fresh_manifest_reach_grading_without_changing_frozen_defaults(self):
+        def score_blind(path, adapter, task, seed, model, revision):
+            self.assertEqual(seed, 99)
+            self.assertFalse((path / "manifest.json").exists())
+            views = read_json(path / "views.json")
+            rows = [json.dumps({**v, "arm": "base", "logits": {"A": -i, "B": -2}}) for i, v in enumerate(views)]
+            (path / "results.jsonl").write_text("\n".join(rows))
+            return 0.0
+
+        with tempfile.TemporaryDirectory() as directory:
+            dest = Path(directory)
+            out = dest / "scores.json"
+            data = read("panel.json")
+            data["labels"] = {"view-2000": "A", "view-2001": "B"}
+            data["records"] = {k: {"sha256": digest(k.encode())} for k in data["labels"]}
+            for k in data["labels"]:
+                (dest / f"{k}.png").write_bytes(k.encode())
+            prompt = PROMPT.encode()
+            (dest / "prompt.txt").write_bytes(prompt)
+            manifest = dest / "manifest.json"
+            manifest.write_text(json.dumps(data))
+            args = ["score.py", MODEL, "99", "--panel", directory, "--output", str(out)]
+            with patch("sys.argv", args), self.assertRaisesRegex(ValueError, "Changed evaluation panel"):
+                main()
+            with (
+                patch("sys.argv", [*args, "--fresh"]),
+                patch("stride_review_eval.run_engine", side_effect=score_blind),
+            ):
+                main()
+            result = read_json(out)
+            self.assertEqual((result["roc_area"], result["panel"]), (1.0, digest(manifest.read_bytes())))
 
     def test_fixed_budget_replaces_one_planet_without_increasing_recovery(self):
         panel = panel_metadata(EVIDENCE / "transfer-panel.json", TRANSFER)

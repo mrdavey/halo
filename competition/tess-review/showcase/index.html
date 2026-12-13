@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#081923" />
     <title>Halo Search · TESS transit vetting results for the Halo Competition</title>
-    <link rel="stylesheet" href="results.css?v=5e3cf772e7" />
+    <link rel="stylesheet" href="results.css?v=ba84f6014d" />
     <script defer src="assets/three.min.js"></script>
     <script defer src="results.js?v=7a4ced3398"></script>
   </head>
@@ -13,11 +13,11 @@
     <a class="skip" href="#overview">Skip to results</a>
     <header class="topbar">
       <div class="wrap">
-        <a class="brand" href="#overview"
+        <a class="brand" href="https://mrdavey.github.io/halo/"
           ><i class="brand-icon" aria-hidden="true"></i>Halo Search</a
         >
         <nav aria-label="On this page">
-          <a href="#review">Results</a><a href="#models">Models</a>
+          <a href="#review">Results</a><a href="#blind-test">Ranking</a>
           <a href="#tic-288228837">Candidate study</a><a href="#where-next">Observe</a>
           <a href="#reproduce">Methods</a><a href="#platforms">Platforms used</a>
         </nav>
@@ -30,15 +30,10 @@
           <div class="hero-grid">
             <div class="intro">
               <p class="kicker">
-                White Circle Halo Competition <i></i> Post-training + Modal
+                White Circle Halo Competition <i></i> Hugging Face · Modal
               </p>
               <h1>82 fewer<br /><em>false alarms.</em></h1>
-              <p class="tldr">
-                We trained Qwen3.5-4B with Halo to read TESS light curves.
-                On 197 stars with known event times, it flagged 72 eclipsing
-                binaries for follow-up, down from 154. Both versions kept
-                31 of 33 known planets.
-              </p>
+              <p class="tldr"><b>TL;DR</b> We fine-tuned Qwen3.5-4B with Halo to read transit charts from NASA’s TESS telescope. On 197 stars, the number of eclipsing binaries it flagged for follow-up fell from 154 to 72. Both versions kept 31 of 33 known planets.</p>
               <div class="hero-actions">
                 <a class="action" href="#review">Explore results <span aria-hidden="true">↓</span></a>
                 <a class="textlink" href="#tic-288228837">Follow TIC 288228837 ↘</a>
@@ -77,8 +72,8 @@
             </figure>
           </div>
           <aside class="meaning">
-            <h3>The observing queue</h3>
-            <p>Two stars eclipsing each other can look like a planet crossing a star.
+            <h3>What this means</h3>
+            <p>A star can dim because a planet crosses it or because two stars eclipse each other.
               Training shortened Qwen’s list from 185 stars to 103. The two versions
               missed different planets. Logistic regression ranked the sample best.</p>
           </aside>
@@ -90,15 +85,12 @@
             <p class="kicker">01 · Model results</p>
             <h2>Who gets a second look?</h2>
           </header>
-          <p class="tldr">
-            We gave three reviewers the same 33 planets and 164 eclipsing binaries.
-            See which stars each would send to an astronomer.
-          </p>
+          <p class="tldr"><b>TL;DR</b> On weaker signals, tuned Qwen cut the queue by 82 stars. Logistic regression made a shorter list and kept one more planet.</p>
           <div class="split">
             <div>
               <h3>Choose a reviewer</h3>
               <p>
-                Each cutoff came from a separate set of 34 stars. Every dot below
+                We supplied event times and showed only two visits per star. We set each cutoff on 34 other stars. The numerical reviewer uses logistic regression on 14 measurements of each signal. Every dot below
                 represents one star. Compare the number of binaries that pass
                 with the number of planets that stay in the queue.
               </p>
@@ -179,6 +171,7 @@
               sample, which has a higher proportion of binaries.
             </p>
           </details>
+        <aside class="meaning"><h3>What this means</h3><p>The two Qwen lists each missed two planets, and they missed different ones. A shorter list can still cost an observer a real target. These counts apply to this selected sample of 33 planets and 164 binaries.</p></aside>
         </div>
       </section>
       <section class="chapter" id="blind-test">
@@ -187,8 +180,8 @@
             <p class="kicker">Primary test · 32 matched pairs</p>
             <h2>How well did Qwen rank the stars?</h2>
           </header>
-          <p class="tldr">
-            In a separate test on 64 stars, training lifted Qwen’s ROC AUC from
+          <p class="tldr"><b>TL;DR</b>
+            To test ranking independently of a cutoff, we matched 32 planets to 32 binaries of similar period, duration and signal strength. Training lifted Qwen’s ROC AUC from
             <strong>0.6440 to 0.9329</strong>. Logistic regression led at 0.9863.
           </p>
           <div class="split">
@@ -238,90 +231,16 @@
               </table>
             </div>
           </div>
-          <p>Logistic regression uses 14 measurements, including how closely the two visits
-            agree and whether a second eclipse appears. At the fixed cutoffs, trained Qwen
-            kept 29 of 32 planets, one fewer than base Qwen, and passed 11 binaries instead of 29.</p>
+          <aside class="meaning"><h3>What this means</h3><p>Ranking improved, but a fixed threshold still matters. Tuned Qwen passed 11 binaries instead of 29 and retained 29 planets instead of 30. The numerical model kept all 32 planets and passed six binaries.</p></aside>
         </div>
       </section>
-      <section class="chapter" id="models" aria-labelledby="model-title">
-        <div class="wrap">
-          <header class="chapter-head">
-            <p class="kicker">Cross-model comparison · Exploratory</p>
-            <h2 id="model-title">Six models, two ways to read a star</h2>
-          </header>
-          <p class="tldr">We fine-tuned six models on 14 measurements per star.
-            Then we tested them on numbers and gave the four image-capable models
-            the original charts. Muse improved most when we switched to charts.</p>
-          <fieldset class="model-picker">
-            <legend>Compare the test inputs</legend>
-            <input id="see-charts" name="modality" type="radio" checked><label for="see-charts">Transit charts</label>
-            <input id="see-numbers" name="modality" type="radio"><label for="see-numbers">Numerical data</label>
-            <div class="model-panel charts">
-              <table id="scores-charts">
-                <caption>Image transfer · ROC AUC on the same 64 stars</caption>
-                <thead><tr><th scope="col">Model</th><th scope="col">Base</th><th scope="col">Tuned</th><th scope="col">Change</th><th scope="col">Paired 95% interval</th></tr></thead>
-                <tbody>
-                  <tr data-model="muse"><th scope="row">Muse Glimmer 30B</th>
-                    <td>0.5479</td><td>0.7607</td><td class="gain">+0.2129</td>
-                    <td>+0.0810 to +0.3486</td></tr>
-                  <tr data-model="gemma"><th scope="row">Gemma 4 26B A4B</th>
-                    <td>0.6987</td><td>0.7290</td><td class="gain">+0.0303</td>
-                    <td>−0.0811 to +0.1465</td></tr>
-                  <tr data-model="qwen-fresh"><th scope="row">Qwen3.5-4B</th>
-                    <td>0.6343</td><td>0.6348</td><td class="gain">+0.0005</td>
-                    <td>−0.0566 to +0.0547</td></tr>
-                  <tr data-model="inkling"><th scope="row">Inkling 2 Mini</th>
-                    <td>0.7593</td><td>0.6689</td><td class="loss">−0.0903</td>
-                    <td>−0.1841 to +0.0068</td></tr>
-                </tbody>
-              </table>
-              <p><strong>Muse had the largest gain on charts.</strong> Its ranking improved by 0.2129.
-                GPT-OSS and Nemotron accept text only. We had no completed Mistral checkpoint.</p>
-            </div>
-            <div class="model-panel numbers">
-              <table id="scores-numbers">
-                <caption>Numerical test · ROC AUC on the same 64 stars</caption>
-                <thead><tr><th scope="col">Model</th><th scope="col">Base</th><th scope="col">Tuned</th><th scope="col">Change</th><th scope="col">Paired 95% interval</th></tr></thead>
-                <tbody>
-                  <tr data-model="gptoss"><th scope="row">GPT-OSS 20B</th>
-                    <td>0.3545</td><td>0.5332</td><td class="gain">+0.1787</td>
-                    <td>−0.0547 to +0.4063</td></tr>
-                  <tr data-model="qwen-fresh"><th scope="row">Qwen3.5-4B</th>
-                    <td>0.3354</td><td>0.4141</td><td class="gain">+0.0786</td>
-                    <td>−0.0142 to +0.1733</td></tr>
-                  <tr data-model="nemotron"><th scope="row">Nemotron 3.5 Lightning 30B A3B</th>
-                    <td>0.5415</td><td>0.5459</td><td class="gain">+0.0044</td>
-                    <td>−0.1377 to +0.1470</td></tr>
-                  <tr data-model="inkling"><th scope="row">Inkling 2 Mini</th>
-                    <td>0.8706</td><td>0.8662</td><td class="loss">−0.0044</td>
-                    <td>−0.0811 to +0.0820</td></tr>
-                  <tr data-model="muse"><th scope="row">Muse Glimmer 30B</th>
-                    <td>0.5332</td><td>0.5000</td><td class="loss">−0.0332</td>
-                    <td>−0.1597 to +0.0977</td></tr>
-                  <tr data-model="gemma"><th scope="row">Gemma 4 26B A4B</th>
-                    <td>0.8481</td><td>0.7749</td><td class="loss">−0.0732</td>
-                    <td>−0.1675 to +0.0151</td></tr>
-                </tbody>
-              </table>
-              <p><strong>GPT-OSS gained the most on numbers.</strong> Its final score was close to chance.
-                Inkling ranked highest after training. All six intervals include zero.
-                Muse gave identical A and B scores on all 64 cases at native precision.</p>
-            </div>
-          </fieldset>
-          <p class="fine">This retrospective comparison used a separate four-update Qwen fit. The submitted Qwen
-            trained on charts for 102 updates. Its 0.9329 score answers a different question.</p>
-          <p class="fine">All six pilots used the same file of 85 numerical examples from 68 stars. Batching and packing varied.
-            Intervals resample 32 complete pairs 10,000 times, without adjustment for multiple comparisons.</p>
-        </div>
-      </section>
-
       <section id="review-budget" class="chapter" aria-labelledby="review-budget-title">
         <div class="wrap">
           <header class="chapter-head">
             <p class="kicker">Same follow-up budget · 197 archived signals</p>
             <h2 id="review-budget-title">Twenty slots for follow-up</h2>
           </header>
-          <p class="tldr">
+          <p class="tldr"><b>TL;DR</b>
             The numerical ranking and chart-trained Qwen each put 17 planets in the first 20 slots. They disagreed about one of them.
           </p>
           <div class="split">
@@ -347,13 +266,10 @@
                 <tbody>
                   <tr><th scope="row">Numerical</th><td>17</td><td>20</td></tr>
                   <tr class="selected"><th scope="row">Chart-trained Qwen</th><td>17</td><td>20</td></tr>
-                  <tr><th scope="row">Tuned Muse</th><td>15</td><td>18</td></tr>
-                  <tr><th scope="row">Tuned Inkling</th><td>14</td><td>17</td></tr>
                 </tbody>
               </table>
             </div>
           </div>
-          <p class="budget-note">Muse and Inkling used their numerical fine-tunes to read charts. At 20 slots, Muse added one planet and displaced three. Inkling displaced three without adding any. At 25 slots, an equal average of the three models’ ranks also found 20 planets, swapping two relative to the numerical list.</p>
           <h3>Two planets that changed places</h3>
           <p>These are the actual charts at the 20-review limit. Blue and green show the
             two visits. Compare the main dip on the left with odd and even dips on the
@@ -368,6 +284,11 @@
               <figcaption><strong>Numerical pick.</strong> View 0125 ranked 18th numerically. Qwen dropped it from the first 20.</figcaption>
             </figure>
           </div>
+          <aside class="meaning">
+            <h3>What this means</h3>
+            <p>Keep the numerical ranking first. Use Qwen to flag disagreements for a human reviewer.
+              The evidence so far supports a second opinion. It gives us no reason to expect more planets in the same number of reviews.</p>
+          </aside>
         </div>
       </section>
       <section
@@ -381,7 +302,7 @@
             <h2 id="candidate-heading">TIC 288228837</h2>
           </header>
           <div class="case-lead">
-            <p class="tldr">Two years after the first observation, the star field dimmed
+            <p class="tldr"><b>TL;DR</b> Two years after the first observation, the star field dimmed
               in <strong>all ten windows we predicted.</strong> We verified that the signal repeats.
               Which star dimmed is still open.</p>
             <a class="action" href="#where-next">Plan an observation <span aria-hidden="true">↓</span></a>
@@ -554,7 +475,7 @@
           </div>
           </div>
           <aside class="meaning">
-            <h3>How strong was the repeat?</h3>
+            <h3>What this means</h3>
             <p>At the original times the weaker reduction had a signal-to-noise ratio of 14.05.
               Moving the windows 12 minutes earlier raised it to 22.79. Only 7 of 958 trial phases
               did as well with the same freedom to shift. That tests the timing. It cannot confirm a planet.</p>
@@ -608,7 +529,7 @@
             <p class="kicker">Observing plan · TIC 288228837</p>
             <h2 id="where-next-title">Where to from here?</h2>
           </header>
-          <p class="tldr">Catch a full 75-minute dip in two colors. The most useful observation
+          <p class="tldr"><b>TL;DR</b> Catch a full 75-minute dip in two colors. The most useful observation
             would separate the bright star from the faint patch to its northeast.</p>
           <div class="plan">
             <figure>
@@ -673,6 +594,7 @@
           <p class="refs"><a href="#tic-288228837">See the candidate evidence</a>
             <a href="tic-288228837.csv" download>Get the ten-event CSV</a>
             <a href="tic-288228837-observer.html#observe">How to report an observation ↗</a></p>
+        <aside class="meaning"><h3>What this means</h3><p>A resolved measurement can tell observers which star to investigate. A repeat on the bright target would justify a mass measurement. A repeat on the faint patch would redirect the search.</p></aside>
         </div>
       </section>
 
@@ -682,21 +604,25 @@
             <p class="kicker">03 · Methods and code</p>
             <h2>Reproduce the scores</h2>
           </header>
+          <p class="tldr"><b>TL;DR</b> You can recalculate the published scores on a laptop. Training the adapter and scoring new charts require a GPU.</p>
           <div class="method-grid"><div>
           <p>
-            We trained a rank-16 LoRA on the language attention projections
+            We used Halo supervised fine-tuning to train a rank-16 LoRA on Qwen’s language attention layers
             for one epoch at learning rate 0.0001. Four views per star came from
             swapping the visit colors and reflecting phase. With seed 42 and four
             charts per update, that took 102 updates. The 34 monitoring stars
             stayed separate from the 102 training stars and both evaluation sets.
           </p>
           <p>
-            Both reviewers saw identical images and a single question. We ranked
+            Base and tuned Qwen saw identical images and a single question. Each returned one token at temperature zero, with batch size 64 and a 1,024-token limit. We ranked
             by the difference between log probabilities for A (planet) and B (binary).
-            We matched the 32 primary pairs on period, duration and signal strength,
-            then resampled whole pairs 10,000 times. The three seeds test one
-            adapter. At the original cutoffs it kept 29 of 32 planets and passed
-            11 binaries. Base Qwen kept 30 and passed 29.
+            We resampled the 32 complete pairs 10,000 times. The three inference seeds test one adapter.</p>
+          <p>This is a single-purpose classifier. It needs supplied transit times.
+            We haven’t tested its general language abilities. The interactive figures use saved results.</p>
+          <p>From two visits per star we built the training and test charts with the
+            <a href="https://github.com/mrdavey/halo/blob/codex/qwen4b-release/competition/tess-review/build.py">TESS data generator</a>.
+            Every visit to a star stayed in one split. The <a href="https://github.com/mrdavey/halo/blob/halo-showcase-pages/verify/qwen/train.yaml">training recipe</a>
+            uses batch one and four gradient accumulation steps.
           </p>
           <p class="refs">
             <a href="https://github.com/mrdavey/halo/tree/codex/qwen4b-release/competition/tess-review">Code and recipe ↗</a>
@@ -706,35 +632,39 @@
           </div><div><p class="commands-context">Check the saved answers on CPU from the fork root.</p>
           <pre><code>git clone -b codex/qwen4b-release https://github.com/mrdavey/halo.git
 cd halo
-python3 competition/tess-review/verify.py
-python3 competition/tess-review/comparison.py</code></pre>
-          <p>To retrain, use the Halo Hopper 1.3.0 image with TileLang 0.1.16.
-            The launcher restores the training shards and runs the supervised
-            recipe in <code>competition/tess-review/train.yaml</code>.</p>
-          <pre><code>python competition/tess-review/train.py</code></pre>
-          <p>For new predictions, use one H100 in the Halo vLLM 0.32.0-1.3.0 image.
-            The paired command runs seeds 43, 44 and 45. The separate transfer
-            check uses seed 43.</p>
+python3 competition/tess-review/verify.py</code></pre>
+          <p>To retrain, start in the stock Halo Hopper 1.3.0 image on one H100.</p>
+          <pre><code>export PYTHONPATH="$PWD"
+python3 -m pip install tilelang==0.1.16
+python competition/tess-review/train.py</code></pre>
+          <p>For scoring, use one H100 in the Halo vLLM 0.32.0-1.3.0 image.
+            The paired command runs seeds 43, 44 and 45. The last two commands score the 197-star check.</p>
           <pre><code>python competition/tess-review/compare.py
 python competition/tess-review/score.py Qwen/Qwen3.5-4B 43 --transfer
 python competition/tess-review/score.py tuned 43 --transfer</code></pre>
           </div></div>
-          <p class="fine">The comparison replay requires NumPy. It recomputes the six-model table and the observing queues from saved scores.</p>
+          <aside class="meaning"><h3>What this means</h3><p>The CPU check tests the arithmetic on saved predictions. A new run tests the model itself. The three measured seeds used the same stars, so the uncertainty comes from resampling matched pairs with one fixed training run.</p></aside>
+          <nav id="models" class="report-links" aria-label="More research">
+            <a href="https://github.com/mrdavey/halo/tree/halo-showcase-pages/verify">GitHub verification files ↗</a>
+            <a href="comparison.html">Appendix · Six-model comparison →</a>
+            <a href="https://mrdavey.github.io/halo/muse/">Read the Muse study ↗</a>
+          </nav>
         </div>
       </section>
       <section class="chapter" id="platforms" aria-labelledby="platform-heading">
         <div class="wrap">
           <h2 id="platform-heading">Platforms used</h2>
           <div>
-            <p>One Modal H100 ran Halo 1.3.0 training ($0.2491), paired vLLM 0.32.0 evaluation
-              ($0.3866) and the weaker-signal check ($0.1333). These charges cover the three Qwen jobs.
-              The separate six-model comparison used Modal and Halo 1.3.1.</p>
+            <p class="tldr"><b>TL;DR</b> One Modal H100 ran Halo 1.3.0 training (3.24 minutes, $0.2491), paired
+              vLLM 0.32.0 scoring ($0.3866) and the weaker-signal check ($0.1333).
+              <a href="https://github.com/mrdavey/halo/blob/codex/qwen4b-release/competition/tess-review/modal_entry.py">Modal launcher ↗</a></p>
             <p>Hugging Face hosts the models, data and Space. GitHub hosts code. Codex helped with implementation
               and analysis. We built charts on CPU from NASA TESS SPOC data and ExoMiner++ v1.0.0 labels
-              and orbits by Martinho et al. The case study uses QLP, Gaia DR3 and Pan-STARRS1.</p>
+              and orbits by Martinho et al. The case study uses TESS QLP sectors 57 and 84, Gaia DR3 and Pan-STARRS1.</p>
             <p class="refs"><a href="https://huggingface.co/Qwen/Qwen3.5-4B/tree/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a">Base model ↗</a>
             <a href="https://zenodo.org/records/15466293">ExoMiner++ catalog ↗</a>
-            <a href="https://github.com/mrdavey/halo/blob/codex/qwen4b-release/competition/tess-review/evidence/comparison.json">Model revisions and scores ↗</a></p>
+            <a href="https://github.com/mrdavey/halo/blob/halo-showcase-pages/verify/qwen/charges.json">Modal charges ↗</a></p>
+            <aside class="meaning"><h3>What this means</h3><p>The three recorded jobs cost about $0.77 in total. A shared volume let us use the same adapter twice. Data preparation and telescope follow-up are separate.</p></aside>
           </div>
         </div>
       </section>

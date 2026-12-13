@@ -22,7 +22,7 @@ Mean ROC AUC rose from **0.6440 to 0.9329**. The paired 95% interval for the gai
 | 44 | 0.64404296875 | 0.9326171875 |
 | 45 | 0.64404296875 | 0.92919921875 |
 
-A [separate comparison](tess-review/README.md#six-model-comparison) checks whether training on numerical summaries transfers to charts. It uses different fits. In the observing example we verified repeat dimming at TIC 288228837. Its source remains unresolved.
+In a separate test on 197 stars the trained model passed 82 fewer binaries while retaining 31 of 33 known planets. The two versions missed different planets. With 20 review slots, Qwen and logistic regression each selected 17 planets.
 
 ## How to reproduce
 
@@ -38,7 +38,7 @@ Halo 1.3.0 on one Modal H100 took 3.24 minutes for training at seed 42, batch 1,
 
 ## Limits
 
-Logistic regression led at 0.9863. On a separate 197-star test, both Qwen versions kept 31 of 33 planets, with different misses. Accepted binaries fell from 154 to 72. The model needs event times and can discard planets. The timing example follows an existing alert.
+Logistic regression led at 0.9863. Qwen requires event times and can miss planets. The accompanying TIC 288228837 study used a separate source-ranking and timing pipeline. It verified repeat dimming in an existing alert. The source remains unresolved.
 
 ## Acknowledgment
 

@@ -1,5 +1,5 @@
 ---
-title: Halo Search
+title: Halo Search • Qwen and TESS
 emoji: 🔭
 colorFrom: indigo
 colorTo: green
@@ -24,6 +24,8 @@ Interactive writeup for the White Circle Halo Competition, Hugging Face post-tra
 
 Original materials use Apache-2.0. Three.js 0.160.1 uses MIT. DM Sans and Instrument Serif from Fontsource 5.3.1 use the SIL Open Font License. Their notices accompany the assets. Third-party materials retain their terms.
 
-[Six-model comparison](index.html#models) · [TIC 288228837](index.html#tic-288228837) · [Plan an observation](index.html#where-next)
+[Six-model comparison](comparison.html) · [TIC 288228837](index.html#tic-288228837) · [Plan an observation](index.html#where-next)
 
-The six numerical pilots used Halo 1.3.1. Four also scored charts. The 102-update Qwen result uses a different fit. [Scores and model revisions](https://github.com/mrdavey/halo/blob/codex/qwen4b-release/competition/tess-review/evidence/comparison.json) include the unsuccessful comparisons. The candidate study verified repeat dimming in ten forecast windows. Its source and planetary nature remain unresolved.
+[Scores and model revisions](https://github.com/mrdavey/halo/blob/codex/qwen4b-release/competition/tess-review/evidence/comparison.json) include the unsuccessful comparisons. The candidate study verified repeat dimming in ten forecast windows. Its source and planetary nature remain unresolved.
+
+[Verify the published numbers](https://github.com/mrdavey/halo/tree/halo-showcase-pages/verify) · [Separate Muse study](https://mrdavey.github.io/halo/muse/)

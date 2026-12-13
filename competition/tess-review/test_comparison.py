@@ -17,7 +17,10 @@ class ComparisonTests(unittest.TestCase):
         row = graded["reviews"]["25"]["consensus"]
         self.assertEqual((row["count"], len(row["added"]), len(row["lost"])), (20, 2, 2))
         self.assertNotIn("consensus", graded["reviews"]["20"])
-        page = (HERE / "showcase/index.html").read_text()
+        main = (HERE / "showcase/index.html").read_text()
+        self.assertIn('href="comparison.html"', main)
+        self.assertNotIn('id="scores-numbers"', main)
+        page = (HERE / "showcase/comparison.html").read_text()
         for mode in ("numbers", "charts"):
             table = page.split(f'id="scores-{mode}"')[1].split("</table>")[0]
             for key, row in graded[mode].items():
@@ -38,7 +41,14 @@ class ComparisonTests(unittest.TestCase):
         )
         for k, v in [("logistic", "logistic"), ("base-qwen", "base"), ("qwen-chart", "trained")]:
             self.assertEqual(budget["scores"][k], qwen[v])
-        page = (HERE / "showcase/index.html").read_text().split('id="review-budget"')[1].split("</table>")[0]
+
+        def table(filename):
+            html = (HERE / "showcase" / filename).read_text()
+            return html.split('id="review-budget"')[1].split("</table>")[0]
+
+        main = table("index.html")
+        page = table("comparison.html")
+        self.assertNotIn("Tuned Muse", main)
         results = read("graded.json")["reviews"]
         for name, k in [
             ("Numerical", "logistic"),
@@ -47,7 +57,11 @@ class ComparisonTests(unittest.TestCase):
             ("Tuned Inkling", "trained-inkling"),
         ]:
             values = re.findall(r"<td>(\d+)</td>", page.split(f">{name}</th>")[1].split("</tr>")[0])
-            self.assertEqual(list(map(int, values)), [results[n][k]["count"] for n in ("20", "25")])
+            expected = [results[n][k]["count"] for n in ("20", "25")]
+            self.assertEqual(list(map(int, values)), expected)
+            if k in ("logistic", "qwen-chart"):
+                cells = re.findall(r"<td>(\d+)</td>", main.split(f">{name}</th>")[1].split("</tr>")[0])
+                self.assertEqual(list(map(int, cells)), expected)
 
     def test_schedule_shows_joint_future_fit_without_changing_registered_times(self):
         site = HERE / "showcase"

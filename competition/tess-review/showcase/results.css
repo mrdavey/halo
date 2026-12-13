@@ -1415,3 +1415,17 @@ select:focus-visible {
 .skip:not(:focus) {
   clip-path: inset(50%);
 }
+
+
+/* Keep the summary, interpretation and optional sources easy to distinguish. */
+.tldr b {white-space: nowrap; font-size: .75rem; letter-spacing: .08em}
+#where-next .tldr b {color: #a1dbcc}
+#where-next .meaning {background: #11313a; border-color: #8be4c6}
+#where-next .meaning h3 {color: #ffcb88}
+#platforms .tldr {margin: 0; font-size: .92rem}
+#platforms .meaning {display: block; margin: 12px 0 0; padding: 0; border: 0; background: transparent}
+#platforms .meaning h3, #platforms .meaning p {display:inline; font-size: .89rem}
+#platforms .meaning h3 {margin-right: .55em; color: #17594c}
+.report-links {display:flex; gap:12px 26px; flex-wrap:wrap; align-items:baseline; border-top:1px solid var(--line);padding-top:16px; margin-top:28px}
+.report-links a {color:#17594c; font-weight:bold; display:inline-block;padding:9px 0}
+#reproduce code {overflow-wrap: anywhere}

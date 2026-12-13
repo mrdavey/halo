@@ -29,11 +29,11 @@ Thresholds used the 16th highest score among 17 calibration planets. The separat
 
 ## Train on one H100
 
-The training image is Halo Hopper 1.3.0 with TileLang 0.1.16, as used on Modal. Build [the image](hopper.Dockerfile) on a Linux GPU host. Mount this checkout at `/workspace`, use that working directory and supply a writable scratch volume. The training command retrieves only the registered training and monitoring shards and verifies their hashes. It runs `python scripts/training/sft.py` with the [recipe](train.yaml), changing only input and output paths. The recorded 194.35 seconds measure the training subprocess excluding staging.
+Start in the stock `public.ecr.aws/whitecircle/halo:hopper-1.3.0` image on one H100. Install the same TileLang version used on Modal in the running container. Mount this checkout at `/workspace`, use that working directory and supply a writable scratch volume. The training command retrieves only the registered training and monitoring shards and verifies their hashes. It runs `python scripts/training/sft.py` with the [recipe](train.yaml), changing only input and output paths. The recorded 194.35 seconds measure the training subprocess excluding staging.
 
 ```sh
-docker build -t halo-tess-train -f competition/tess-review/hopper.Dockerfile .
-# Inside halo-tess-train
+export PYTHONPATH="$PWD"
+python3 -m pip install tilelang==0.1.16
 python competition/tess-review/train.py
 ```
 
@@ -53,7 +53,14 @@ The first command runs the original paired comparison over seeds 43, 44 and 45 i
 
 Only anonymous pixels and the fixed prompt reach the model. Both arms use one token at temperature zero, maximum length 1024, batch size up to 64, eager mode and the same pinned processor. The rank score is log P(A) minus log P(B). Each run prints ROC AUC and counts at the fixed thresholds. [The original engine](vllm_score.py) is hash-checked. The evaluator passes the 4B model and revision explicitly.
 
-For a new labeled panel, render independent stars with [charts.py](charts.py) and the same two-visit measurements. Use new PNGs, the same prompt and the structure of [panel.json](evidence/panel.json) with new case IDs, digests and labels. Call `python competition/tess-review/stride_review_eval.py --panel /scratch/fresh --seed 43 --output /scratch/base.json` and repeat with a different output and `--adapter /scratch/adapter`. Keep new tests separate from the registered scores.
+For a new labeled panel, render independent stars with [charts.py](charts.py) and the same two-visit measurements. Use new PNGs, the same prompt and the structure of [panel.json](evidence/panel.json) with new case IDs, digests and labels. Name each image `view-NNNN.png`. Supply both classes, A for planets and B for eclipsing binaries. Keep the original engine and prompt hashes. Run the same scorer on each arm with a matching integer seed of your choice.
+
+```sh
+python competition/tess-review/score.py Qwen/Qwen3.5-4B 99 --fresh --panel /scratch/fresh --output /scratch/base.json
+python competition/tess-review/score.py tuned 99 --fresh --panel /scratch/fresh --output /scratch/trained.json
+```
+
+Fresh mode rejects duplicate images and exact copies from either evaluation panel. Check star identities against the source lists separately. A new rendering can have a different hash for the same star. Keep new tests separate from the registered scores.
 
 ## Rebuild data from public observations
 
@@ -89,6 +96,8 @@ modal run competition/tess-review/modal_entry.py --action score --model Qwen/Qwe
 The [model card](cards/model.md), [dataset card](cards/training.md) and [manifest](../submission.yaml) identify third-party material. Original separable code and charts use [Apache-2.0](../../APACHE-2.0.txt). The base model license applies to the adapter. Halo retains its [own license](../../LICENSE). Adapted ExoMiner++ v1.0.0 labels and orbital parameters retain [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [static Space](showcase/README.md) includes a separate observing example from an earlier TESS alert.
 
 ## Six-model comparison
+
+[Explore the comparison appendix](showcase/comparison.html) · [Public score replay](https://github.com/mrdavey/halo/tree/halo-showcase-pages/verify)
 
 Run `python competition/tess-review/comparison.py` with NumPy to regrade the [archived margins and model revisions](evidence/comparison.json). [Exact results](evidence/graded.json) include every measured arm. Each frozen pilot used the same 85-row input file from 68 hosts and four Halo updates. Packing and batch sizes differed. Qwen completed one unpacked pass. Muse consumed eight row presentations. These are exploratory comparisons across training recipes, with no adjustment for examining multiple models.
 
