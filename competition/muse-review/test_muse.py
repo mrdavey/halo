@@ -10,7 +10,7 @@ from unittest.mock import patch
 import yaml
 from build import check_split, read_json
 from comparison import area, read, report
-from inputs import HERE, HUB, MODEL, REVISION, numerical, panel, remote
+from inputs import HERE, HUB, MODEL, REVISION, numerical, panel, remote, sha
 from score import answer_position
 from train import prepare
 
@@ -43,6 +43,17 @@ class MuseTests(unittest.TestCase):
                 margins = data[mode]["muse"]["margins"][arm]
                 for i, name in enumerate(("planets", "binaries")):
                     self.assertEqual(matrix[mode][arm][name], [margins[p[i]] for p in data["pairs"]])
+
+    def test_first_displayed_pair_keeps_its_images_labels_and_tied_base_margin(self):
+        data = read("comparison.json")
+        frozen = read("panel.json")
+        scores = data["charts"]["muse"]["margins"]
+        for key, (kind, label, margin) in zip(
+            data["pairs"][0], (("planet", "A", -1), ("binary", "B", -1.25)), strict=True
+        ):
+            self.assertEqual(sha(HERE / "showcase" / f"example-{kind}.png"), frozen["records"][key]["sha256"])
+            self.assertEqual(frozen["labels"][key], label)
+            self.assertEqual((scores["base"][key], scores["trained"][key]), (-1, margin))
 
     def test_transfer_does_not_allow_mixed_stars(self):
         src = read_json(HERE / "sources.json")

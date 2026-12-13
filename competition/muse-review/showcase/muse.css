@@ -379,3 +379,24 @@ canvas {
 .lab:has(#explore[hidden]) > .note {
   display: none;
 }
+
+.tldr {font-size:1.08rem;max-width:65ch}
+.tldr b {white-space:nowrap;font-size:.77rem;letter-spacing:.08em;color:#006957;margin-right:.45rem}
+.meaning {margin:28px 0 0;padding:18px 24px;border-left:3px solid #438777;background:#e1eee8;display:grid;grid-template-columns:minmax(165px,1fr) 4fr;gap:16px}
+.meaning h3,.meaning p {margin:0;font-size:1rem}
+.meaning h3 {color:#165e54}
+.hero .meaning,#platforms .meaning {display:block;border:0;border-top:1px solid #3b565c;padding:14px 0 0;background:transparent;margin:16px 0}
+.hero .meaning h3,#platforms .meaning h3 {color:#ffcb88}
+.hero .meaning p,#platforms .meaning p {color:#d7e7e4}
+.hero .tldr b,#platforms .tldr b {color:#b6e3d6}
+#platforms .meaning p,#platforms .meaning h3,#platforms .tldr {font-size:.9rem}
+#platforms .meaning p,#platforms .meaning h3 {display:inline;margin-right:9px}
+#example {background:#eef3ed}
+#example p {max-width:76ch}
+.examples {margin:28px 0;gap:24px}
+.examples figure {margin:0}
+.examples img {display:block;max-width:100%;width:min(100%,480px);height:auto;border-radius:10px;border:1px solid #bbcec7}
+.examples figcaption {margin-top:12px;font-size:.94rem}
+.links {display:flex;gap:12px 24px;flex-wrap:wrap;margin-top:20px;font-weight:bold}
+.links a {padding:9px 0}
+@media (max-width:750px){.meaning {grid-template-columns:minmax(0,1fr);padding:16px;gap:6px}}

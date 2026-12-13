@@ -21,3 +21,7 @@ Interactive writeup for the White Circle Halo Competition, Meta post-training tr
 [Code and evidence](https://github.com/mrdavey/halo/tree/codex/muse-release/competition/muse-review) · [Adapter](https://huggingface.co/daveytea/halo-muse-glimmer-tess) · [Dataset and attribution](https://huggingface.co/datasets/daveytea/halo-muse-tess)
 
 The visual uses archived scores. No inference runs in the browser. Original code uses Apache-2.0. DM Sans and Instrument Serif are bundled with their SIL Open Font License notices. Source labels and periods are adapted from Martinho et al., [ExoMiner++ v1.0.0](https://doi.org/10.5281/zenodo.15466293), CC BY 4.0.
+
+[Independent score replay](https://github.com/mrdavey/halo/tree/halo-showcase-pages/verify) · [Companion Qwen study](https://mrdavey.github.io/halo/qwen/)
+
+The two example charts are the first matched pair, views 0009 and 0000. They show how a tied pair changed rank after training.
