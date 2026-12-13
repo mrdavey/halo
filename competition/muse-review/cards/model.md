@@ -18,10 +18,10 @@ One B300 ran four supervised updates at seed 42 with rank 64, alpha 128, learnin
 
 | Inputs on 64 held-out stars | Base ROC AUC | Adapter ROC AUC |
 |---|---:|---:|
-| Charts | 0.5479 | 0.7607 |
+| Charts, mean of three seeds | 0.5479 | 0.7573 |
 | Numbers | 0.5332 | 0.5000 |
 
-One deterministic forward pass per chart and model. Rank by A minus B logit at the first answer token. The chart gain has a paired 95% bootstrap interval of +0.0810 to +0.3486. We selected this analysis after looking at several models. On numerical prompts all tuned scores tied. On 197 other stars the numerical classifier alone kept more planets in 20 reviews. General capabilities are untested. Use for research at supplied event times only. Human follow-up is essential.
+The release scorer gave identical chart margins in three independent executions per model on one B300 with seeds 43, 44 and 45. These repeat the same 64 stars. The original exploratory chart run scored 0.5479 and 0.7607. The numerical control used one pass. Rank by A minus B logit at the first answer token. The chart gain has a paired 95% bootstrap interval of +0.0742 to +0.3501. We selected this analysis after looking at several models. On numerical prompts all tuned scores tied. On 197 other stars the numerical classifier alone kept more planets in 20 reviews. General capabilities are untested. Use for research at supplied event times only. Human follow-up is essential.
 
 From the submission branch in the Halo Blackwell image, run
 

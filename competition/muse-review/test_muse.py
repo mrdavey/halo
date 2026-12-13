@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 import yaml
 from build import check_split, read_json
-from comparison import area, read, report
+from comparison import area, read, release_charts, report
 from inputs import HERE, HUB, MODEL, REVISION, numerical, panel, remote, sha
 from score import answer_position
 from train import prepare
@@ -20,18 +20,38 @@ class MuseTests(unittest.TestCase):
         rec = report()
         self.assertEqual(rec, read("graded.json"))
         run = yaml.safe_load((HERE.parent / "submission.yaml").read_text())
-        self.assertEqual(run["result"]["repeats"], 1)
-        for point, mode in zip(run["result"]["points"][:3], ("charts", "numbers", "fp32"), strict=True):
+        self.assertEqual(run["result"]["repeats"], 3)
+        evidence = read("chart-repeats.json")
+        self.assertEqual(evidence["panel_sha256"], sha(HERE / "evidence/panel.json"))
+        self.assertEqual(evidence["scorer_sha256"], sha(HERE / "score.py"))
+        self.assertEqual(evidence["base_revision"], REVISION)
+        self.assertEqual(evidence["adapter_sha256"], read("training.json")["adapter_sha256"])
+        for seed, point in zip((43, 44, 45), run["result"]["points"][:3], strict=True):
+            measured = {x["arm"]: x["roc_auc"] for x in evidence["runs"] if x["seed"] == seed}
+            self.assertEqual((point["baseline"], point["value"]), (measured["base"], measured["trained"]))
+        for point, mode in zip(run["result"]["points"][3:6], ("charts", "numbers", "fp32"), strict=True):
             r = rec[mode]["muse"]
             self.assertEqual((point["baseline"], point["value"]), (r["base"], r["trained"]))
-        for point, budget in zip(run["result"]["points"][3:], ("20", "25"), strict=True):
+        for point, budget in zip(run["result"]["points"][6:], ("20", "25"), strict=True):
             r = rec["reviews"][budget]
             self.assertEqual(
                 (point["baseline"], point["value"]), (r["base-muse"]["count"], r["trained-muse"]["count"])
             )
         self.assertEqual(set(read("comparison.json")["numbers"]["muse"]["margins"]["trained"].values()), {0})
-        self.assertEqual(run["result"]["value"], rec["charts"]["muse"]["trained"])
+        self.assertEqual(run["result"]["value"], rec["release_charts"]["trained"])
+        self.assertEqual(run["result"]["baseline"], rec["release_charts"]["base"])
         self.assertEqual(run["extra"]["model"], MODEL)
+
+    def test_duplicate_process_or_changed_margin_cannot_stand_in_for_a_repeat(self):
+        labels = read("panel.json")["labels"]
+        ev = read("chart-repeats.json")
+        ev["runs"][-1] = ev["runs"][1]
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            release_charts(ev, labels, None, None)
+        ev = read("chart-repeats.json")
+        ev["runs"][0]["margins"]["view-0000"] = 10
+        with self.assertRaisesRegex(ValueError, "margins"):
+            release_charts(ev, labels, None, None)
 
     def test_matrix_has_every_cell_in_archived_pair_order(self):
         data = read("comparison.json")
@@ -40,16 +60,20 @@ class MuseTests(unittest.TestCase):
         for mode in ("charts", "numbers"):
             self.assertEqual(data[mode]["muse"]["base_revision"], REVISION)
             for arm in ("base", "trained"):
-                margins = data[mode]["muse"]["margins"][arm]
+                margins = (
+                    data[mode]["muse"]["margins"][arm]
+                    if mode == "numbers"
+                    else next(r["margins"] for r in read("chart-repeats.json")["runs"] if r["arm"] == arm)
+                )
                 for i, name in enumerate(("planets", "binaries")):
                     self.assertEqual(matrix[mode][arm][name], [margins[p[i]] for p in data["pairs"]])
 
     def test_first_displayed_pair_keeps_its_images_labels_and_tied_base_margin(self):
         data = read("comparison.json")
         frozen = read("panel.json")
-        scores = data["charts"]["muse"]["margins"]
+        scores = {r["arm"]: r["margins"] for r in read("chart-repeats.json")["runs"]}
         for key, (kind, label, margin) in zip(
-            data["pairs"][0], (("planet", "A", -1), ("binary", "B", -1.25)), strict=True
+            data["pairs"][0], (("planet", "A", -1), ("binary", "B", -1.125)), strict=True
         ):
             self.assertEqual(sha(HERE / "showcase" / f"example-{kind}.png"), frozen["records"][key]["sha256"])
             self.assertEqual(frozen["labels"][key], label)

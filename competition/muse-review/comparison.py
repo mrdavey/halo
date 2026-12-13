@@ -69,6 +69,22 @@ def queue(labels, scores, keep, tie_order):
     return results
 
 
+def release_charts(evidence, labels, pairs, draws):
+    """Check three fresh processes per arm without treating repeated stars as new observations."""
+    runs = evidence["runs"]
+    expected = {(seed, arm) for seed in (43, 44, 45) for arm in ("base", "trained")}
+    keyed = {(r["seed"], r["arm"]): r for r in runs}
+    if expected != set(keyed) or len(runs) != 6 or len({r["started"] for r in runs}) != 6:
+        raise ValueError("Missing or duplicate measurement")
+    for r in runs:
+        if area(labels, r["margins"]) != r["roc_auc"]:
+            raise ValueError("Recorded AUC differs from the chart margins")
+        if r["margins"] != keyed[43, r["arm"]]["margins"]:
+            raise ValueError("The archived repeat runs no longer agree")
+    arms = {arm: keyed[43, arm]["margins"] for arm in ("base", "trained")}
+    return compare(labels, pairs, arms, draws)
+
+
 def report():
     data = read("comparison.json")
     pairs = data["pairs"]
@@ -84,6 +100,7 @@ def report():
             if run["base_revision"] != data["numbers"][name]["base_revision"]:
                 raise ValueError("Mismatched model revisions")
             out[mode][name] = compare(labels, pairs, run["margins"], draws)
+    out["release_charts"] = release_charts(read("chart-repeats.json"), labels, pairs, draws)
     budget = data["budget"]
     out["reviews"] = {str(n): queue(budget["labels"], budget["scores"], n - 5, budget["tie_order"]) for n in (20, 25)}
     return out

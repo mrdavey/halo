@@ -1,11 +1,11 @@
 schema: 1
 track: ft-meta
 partner_tracks: []
-title: Can training on numbers help Muse read a transit chart?
+title: Four updates on numbers improve how Muse ranks transit charts
 description: >-
-  We used Halo to fine-tune Meta Muse Glimmer 30B on short numerical descriptions of TESS
-  transits. The resulting adapter ranked planets above binaries more often on charts
-  of different stars. It lost discrimination on numerical prompts.
+  Four Halo updates on numerical TESS examples improved Muse Glimmer 30B's
+  ranking of charts from other stars. Chart AUC rose from 0.5479 to 0.7573.
+  Muse ranked the planet higher in 255 more of the 1,024 comparisons.
 base_commit: "b9da225f323f6deb8153d9db6b7fc401abca8b73"
 run:
   command: python competition/muse-review/train.py
@@ -17,19 +17,22 @@ result:
   metric: ROC AUC on 64 TESS charts after numerical post-training
   unit: ROC AUC
   baseline: 0.5478515625
-  value: 0.7607421875
-  repeats: 1
+  value: 0.75732421875
+  repeats: 3
   seed: 42
   conditions: >-
     One supervised rank-64 LoRA with four optimizer updates on one Modal B300 in the
     Halo Blackwell 1.3.1 image. Batch 2, accumulation 1, no packing, length 4096,
     learning rate 0.0001. Eight row presentations from 85 numerical rows on 68 training stars.
-    One paired deterministic evaluation, no sampling or explicit inference seed, one
+    Three paired runs at inference seeds 43, 44 and 45, no sampling, one
     chart at a time. BF16 forward pass and A minus B native logit margin at the first
     differing answer token. Each of 32 planets compared with each of 32 binaries, ties
-    count half. Paired 95% bootstrap interval for chart gain +0.0810 to +0.3486.
+    count half. Paired 95% bootstrap interval for chart gain +0.0742 to +0.3501.
   points:
-  - {label: "Chart transfer, 64 stars", baseline: 0.5478515625, value: 0.7607421875}
+  - {label: "Chart transfer seed 43", baseline: 0.5478515625, value: 0.75732421875}
+  - {label: "Chart transfer seed 44", baseline: 0.5478515625, value: 0.75732421875}
+  - {label: "Chart transfer seed 45", baseline: 0.5478515625, value: 0.75732421875}
+  - {label: "Original exploratory chart transfer, 64 stars", baseline: 0.5478515625, value: 0.7607421875}
   - {label: "Numerical inputs, same 64 stars", baseline: 0.533203125, value: 0.5}
   - {label: "Diagnostic FP32 output projection, numerical inputs", baseline: 0.529296875, value: 0.4423828125}
   - {label: "Planets among 20 reviews on 197 different stars, last five by Muse", baseline: 14, value: 15}
@@ -68,13 +71,14 @@ artifacts:
 - competition/muse-review/evidence/training.json
 - competition/muse-review/evidence/comparison.json
 - competition/muse-review/evidence/graded.json
+- competition/muse-review/evidence/chart-repeats.json
 - competition/muse-review/evidence/panel.json
 agents:
 - {name: Codex, model: GPT-6}
 notes: >-
   Log start to completion was 305 seconds, including preparation. The trainer recorded
   25.81 seconds. Pass meta-models/Muse-Glimmer-30B or daveytea/halo-muse-glimmer-tess
-  as MODEL. The recorded result has one paired pass. Use the same deterministic
+  as MODEL. Each chart run used separate base and adapter processes. Use this
   scorer for each judge seed. Private research sessions are excluded. No overall
   trajectory award claimed.
 limitations: >-

@@ -1,4 +1,4 @@
-# Can training on numbers help Muse read a transit chart?
+# Four updates on numbers improve how Muse ranks transit charts
 
 ## Track
 
@@ -14,11 +14,11 @@ A survey may have numerical measurements for training and only images for review
 
 ## Result
 
-Across 32 known planets and 32 eclipsing binaries, chart ROC AUC rose from **0.5479 to 0.7607**. The paired 95% bootstrap interval for the gain was +0.0810 to +0.3486. We ran one deterministic BF16 comparison at batch one. Each chart received the difference between the A and B answer logits.
+Across 32 known planets and 32 eclipsing binaries, Muse ranked the planet higher in **666 of 1,024 chart comparisons**, up from 411. Chart ROC AUC rose from **0.5479 to 0.7573**. The paired 95% bootstrap interval for the gain was +0.0742 to +0.3501. We ran the released BF16 scorer at batch one in six fresh processes on a B300. Seeds 43, 44 and 45 agreed for both arms. Each used the same stars and fitted adapter. The original exploratory run was 0.5479 to 0.7607. Each chart received the difference between the A and B answer logits.
 
 | Check | Base | Tuned |
 |---|---:|---:|
-| Chart ROC AUC | 0.5479 | 0.7607 |
+| Mean chart ROC AUC | 0.5479 | 0.7573 |
 | Numerical ROC AUC | 0.5332 | 0.5000 |
 | Numerical FP32 head diagnostic | 0.5293 | 0.4424 |
 | Planets in 20 reviews, Muse picks the last five | 14 | 15 |

@@ -1,4 +1,10 @@
 {
-  "model": {"id": "daveytea/halo-muse-glimmer-tess", "revision": ""},
-  "dataset": {"id": "daveytea/halo-muse-tess", "revision": ""}
+  "model": {
+    "id": "daveytea/halo-muse-glimmer-tess",
+    "revision": "7a0e3e62cecccc85a5fb90ff4b23676d5a9037a9"
+  },
+  "dataset": {
+    "id": "daveytea/halo-muse-tess",
+    "revision": "2100fcbeb36983928b78ab53d1fdc6f9df256722"
+  }
 }
