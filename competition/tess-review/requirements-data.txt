@@ -6,3 +6,4 @@ datasets==5.0.1
 pyarrow==26.0.1
 astropy==8.0.3
 requests==2.34.2
+PyYAML==6.0.4

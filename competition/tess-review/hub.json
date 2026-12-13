@@ -1,0 +1,4 @@
+{
+  "model": {"id": "daveytea/halo-tess-qwen35-4b", "revision": ""},
+  "dataset": {"id": "daveytea/halo-tess-review", "revision": ""}
+}

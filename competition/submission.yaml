@@ -1,13 +1,14 @@
 schema: 1
 track: ft-hf
-partner_tracks:
-- modal
-title: Reviewing TESS transits with Qwen3.5-4B
-description: A Halo-trained vision-language adapter ranks catalogued planets against eclipsing binaries using two TESS visits
-  at a supplied orbit.
+partner_tracks: [modal]
+title: A second opinion for TESS transit review
+description: >-
+  We trained Qwen3.5-4B with Halo to rank known planets against eclipsing binaries
+  from two visits at supplied transit times. It learned to reject many more binaries
+  while a numerical classifier still led the ranking.
 base_commit: "4a6c0a60420262c1da8de11b32277a0d1bc1581b"
 run:
-  command: python scripts/training/sft.py competition/tess-review/train.yaml
+  command: python competition/tess-review/train.py
   config: competition/tess-review/train.yaml
   gpus: 1
   hardware: H100
@@ -19,18 +20,17 @@ result:
   value: 0.9329427083333334
   repeats: 3
   seed: 42
-  conditions: One adapter trained with seed 42. Matched base and adapter on the same 64 whole-star charts on an H100 with
-    vLLM, at seeds 43, 44 and 45. Log probability of A minus B.
+  conditions: >-
+    One rank-16 LoRA fit on 408 charts of 102 stars. One epoch, 102 updates,
+    batch 1 with 4 accumulation steps, maximum length 1024, learning rate 0.0001.
+    The 34 calibration stars and 64 independent stars in 32 matched test pairs were disjoint.
+    One H100, Halo 1.3.0, vLLM 0.32.0, identical chart and prompt, batch 64,
+    one token, temperature 0. Rank by log P(A) minus log P(B), ties count half.
+    Inference seeds 43, 44 and 45. Paired 95% bootstrap interval for the gain 0.1646 to 0.4178.
   points:
-  - label: Inference seed 43
-    baseline: 0.64404296875
-    value: 0.93701171875
-  - label: Inference seed 44
-    baseline: 0.64404296875
-    value: 0.9326171875
-  - label: Inference seed 45
-    baseline: 0.64404296875
-    value: 0.92919921875
+  - {label: "Inference seed 43", baseline: 0.64404296875, value: 0.93701171875}
+  - {label: "Inference seed 44", baseline: 0.64404296875, value: 0.9326171875}
+  - {label: "Inference seed 45", baseline: 0.64404296875, value: 0.92919921875}
 optimization:
   category: ''
   dataset: ''
@@ -38,30 +38,32 @@ optimization:
   dataset_reason: ''
   post: ''
 finetune:
-  checkpoint: ''
+  checkpoint: https://huggingface.co/daveytea/halo-tess-qwen35-4b
   recipe: competition/tess-review/train.yaml
-  command: python scripts/training/sft.py competition/tess-review/train.yaml
-  dataset: ''
+  command: python competition/tess-review/train.py
+  dataset: https://huggingface.co/datasets/daveytea/halo-tess-review
   dataset_code: competition/tess-review/build.py
   generated_with: []
   eval_command: python competition/tess-review/score.py "$MODEL" "$SEED"
-  eval_data: release-data/panel (build with competition/tess-review/build.py)
+  eval_data: https://huggingface.co/datasets/daveytea/halo-tess-review/tree/main/panel
   post: ''
 partner:
-  used: Modal H100 training and three-seed vLLM evaluation. Original posted charges $0.2491 and $0.3866. Supplemental weaker-signal
-    evaluation $0.1333.
-  url: ''
+  used: >-
+    Modal ran one H100 for Halo training ($0.2491), paired vLLM inference ($0.3866)
+    and a separate weaker-signal test ($0.1333). The jobs reused one adapter.
+  url: https://github.com/mrdavey/halo/blob/codex/qwen4b-release/competition/tess-review/modal_entry.py
   video: ''
 final_review: false
 trajectories: []
 builds_on:
-- Three.js 0.160.1 for the interactive diagrams (https://threejs.org). DM Sans and Instrument Serif distributed by Fontsource 5.3.1. License notices accompany the local assets.
 - Qwen/Qwen3.5-4B, revision 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a (https://huggingface.co/Qwen/Qwen3.5-4B)
-- White Circle Halo training and public Hopper and vLLM images (https://github.com/whitecircle/halo)
-- NASA TESS SPOC two-minute light curves, MAST (https://archive.stsci.edu/missions-and-data/tess)
-- ExoMiner++ labeled transit catalog (https://zenodo.org/records/15466293)
+- White Circle Halo 1.3.0, Hopper and vLLM 0.32.0 images (https://github.com/whitecircle/halo)
+- NASA TESS SPOC two-minute light curves from MAST. Exact products and SHA-256 in sources.json and transfer-sources.json (https://archive.stsci.edu/missions-and-data/tess)
+- Martinho et al., ExoMiner++ v1.0.0 labels and orbits, CC BY 4.0 (https://doi.org/10.5281/zenodo.15466293)
+- Separate timing example with TESS QLP sectors 57 and 84, Gaia DR3 and Pan-STARRS1 (competition/tess-review/showcase/tic-288228837-observer.html)
 - Hugging Face Datasets, Transformers and PEFT, PyTorch, vLLM, Astropy, NumPy, SciPy, Pillow and Apache Arrow.
-writeup: ''
+- Three.js 0.160.1, DM Sans and Instrument Serif from Fontsource 5.3.1. Notices in showcase/assets.
+writeup: https://huggingface.co/spaces/daveytea/halo-search
 artifacts:
 - competition/tess-review/evidence/training.json
 - competition/tess-review/evidence/evaluation-runtime.json
@@ -70,12 +72,22 @@ artifacts:
 - competition/tess-review/evidence/seed-43.jsonl.gz
 - competition/tess-review/evidence/seed-44.jsonl.gz
 - competition/tess-review/evidence/seed-45.jsonl.gz
+- competition/tess-review/evidence/transfer-runtime.json
+- competition/tess-review/evidence/transfer-43.jsonl.gz
+- competition/tess-review/evidence/charges.json
 agents:
-- name: Codex
-  model: GPT-6
-notes: Private draft. Model, data, writeup and post URLs await authorized publication. Numerical comparator and all evaluation
-  seeds are included.
-limitations: The numerical reviewer reaches ROC AUC 0.9863. This model reviews supplied transits and can reject planets. The
-  separate timing case study concerns a previously flagged signal.
+- {name: Codex, model: GPT-6}
+notes: >-
+  Use the training image in competition/tess-review/hopper.Dockerfile with TileLang 0.1.16.
+  Training time is the original Halo subprocess, excluding staging. The launcher restores the same
+  shards and changes only paths. Use Qwen/Qwen3.5-4B or daveytea/halo-tess-qwen35-4b as MODEL.
+  Run python competition/tess-review/compare.py for paired inference.
+  Session logs include private research and are excluded. No trajectory-based award claimed.
+limitations: >-
+  Logistic regression scored 0.9863. The independent test lost one planet at the fixed cutoffs.
+  On a separate 197-star diagnostic at seed 43, both Qwen versions kept 31 of 33 planets,
+  with different misses. Binary acceptances fell from 154 to 72 out of 164.
+  The numerical model kept 32 and accepted 40. The supplied clocks preclude a discovery claim.
+  General capability retention has not been measured.
 extra:
   model: "Qwen/Qwen3.5-4B"

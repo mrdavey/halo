@@ -5,17 +5,21 @@ colorFrom: indigo
 colorTo: green
 sdk: static
 app_file: index.html
+license: apache-2.0
+models:
+- Qwen/Qwen3.5-4B
+- daveytea/halo-tess-qwen35-4b
+datasets:
+- daveytea/halo-tess-review
 ---
+# Halo Search
 
-# Halo Search results page
+Team lead: @mrdavey
 
-Open index.html directly to preview the writeup. This directory is a static Hugging Face Space. It needs no server, credentials or GPU. When preparing the public entry, add the final public model, dataset and code links to the reproduction section and verify them while signed out. The scientific sources are docs/fair-review.md and docs/stride-review.md in the research checkout.
+Interactive writeup for the White Circle Halo Competition, Hugging Face post-training and Modal. We trained Qwen3.5-4B with Halo to review two TESS visits at known event times. This static Space explores measured scores and separate telescope follow-up. All interactive figures run locally. The transit simulator and image-resolution diagram are illustrative.
 
-The accompanying CSV lists the ten frozen event times shown in the figure.
+[Code and reproduction](https://github.com/mrdavey/halo/tree/codex/qwen4b-release/competition/tess-review) · [Adapter](https://huggingface.co/daveytea/halo-tess-qwen35-4b) · [Data](https://huggingface.co/datasets/daveytea/halo-tess-review)
 
-The closing “Where to from here?” section gives observers, data contributors and model developers five projects they can take on. Each section gives a short takeaway and explains how an observer could use the evidence. The transit and telescope-resolution illustrations are schematics. The event picker uses the archived measured depths. Open the HTML directly or serve this folder as a static site. All runtime assets are local. WebGL adds 3D rendering, with HTML/CSS illustrations when it is unavailable. The crossing pauses offscreen and in background tabs. Reduced-motion mode starts paused and disables parallax.
+[Two illustrative inputs](https://huggingface.co/datasets/daveytea/halo-tess-review/tree/main/transfer) use TESS SPOC data from MAST and labels and orbits adapted from Martinho et al., [ExoMiner++ v1.0.0](https://doi.org/10.5281/zenodo.15466293) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [observer’s guide](tic-288228837-observer.html) credits the separate QLP, Gaia and Pan-STARRS1 observations. The original forecast and the later joint scheduling fit have different roles.
 
-The bundled Three.js 0.160.1 distribution uses the MIT license. DM Sans (Fontsource 5.3.1) and Instrument Serif (Fontsource 5.3.1) use the SIL Open Font License. License notices are in assets/.
-
-The [TIC 288228837 observer’s guide](tic-288228837-observer.html) includes a Pan-STARRS1 field chart, a Gaia feature close-up, and the 30-cycle UTC calendar for December 2026 through February 2027. The joint fit to both visits is used only for scheduling.
-The packaged charts and calendar are static and can be used offline.
+Original materials use Apache-2.0. Three.js 0.160.1 uses MIT. DM Sans and Instrument Serif from Fontsource 5.3.1 use the SIL Open Font License. Their notices accompany the assets. Third-party materials retain their terms.

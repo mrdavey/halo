@@ -4,10 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#081923" />
-    <title>Halo Search · Qwen post-training results for the Halo Competition</title>
-    <link rel="stylesheet" href="results.css" />
+    <title>Halo Search · TESS transit vetting results for the Halo Competition</title>
+    <link rel="stylesheet" href="results.css?v=bc25e9046d" />
     <script defer src="assets/three.min.js"></script>
-    <script defer src="results.js"></script>
+    <script defer src="results.js?v=950de8b416"></script>
   </head>
   <body>
     <a class="skip" href="#overview">Skip to results</a>
@@ -19,7 +19,7 @@
         <nav aria-label="On this page">
           <a href="#review">Results</a
           ><a href="#tic-288228837">Candidate study</a
-          ><a href="#platforms">Platforms used</a>
+          ><a href="#platforms">Platforms used</a><a href="#reproduce">Methods</a>
         </nav>
       </div>
     </header>
@@ -30,14 +30,15 @@
           <div class="hero-grid">
             <div class="intro">
               <p class="kicker">
-                Halo Competition <i></i> Hugging Face post-training + Modal
+                White Circle Halo Competition <i></i> Post-training + Modal
               </p>
               <h1>82 fewer<br /><em>false alarms.</em></h1>
               <p class="tldr">
-                <b>TL;DR</b> We fine-tuned Qwen3.5-4B with Halo on one Modal H100.
-                On 197 weaker TESS signals, the trained model sent 72 eclipsing
+                We fine-tuned Qwen3.5-4B with Halo on one Modal H100.
+                Given the times of 197 weaker TESS signals, it sent 72 eclipsing
                 binaries for follow-up, down from 154 with base Qwen. Both kept
-                31 of 33 known planets.
+                31 of 33 known planets. In the primary 64-star test, ranking improved from
+                0.6440 to 0.9329 ROC AUC. Logistic regression still led at 0.9863.
               </p>
               <a class="action" href="#review"
                 >Explore the results <span aria-hidden="true">↓</span></a
@@ -83,19 +84,24 @@
               to investigate. On this sample, training would have shortened
               Qwen’s follow-up list from 185 stars to 103 while retaining
               the same number of known planets. The two versions missed
-              different planets.
+              different planets. All signals had catalog labels and known event times.
             </p>
           </aside>
+          <nav class="story-map" aria-label="Read the evidence in order">
+            <a href="#review"><span>01 · Model results</span><strong>See what training changed</strong></a>
+            <a href="#tic-288228837"><span>02 · Telescope follow-up</span><strong>See what repeated in TESS</strong></a>
+            <a href="#reproduce"><span>03 · Reproducibility</span><strong>Check the method and next steps</strong></a>
+          </nav>
         </div>
       </section>
       <section class="chapter" id="review">
         <div class="wrap">
           <header class="chapter-head">
-            <p class="kicker">TESS · Weak signals</p>
-            <h2>What changed in the review queue?</h2>
+            <p class="kicker">01 · Model results</p>
+            <h2>Training cut Qwen’s follow-up queue</h2>
           </header>
           <p class="tldr">
-            <b>TL;DR</b> On 197 weaker signals, trained Qwen passed 82 fewer
+            On 197 weaker signals, trained Qwen passed 82 fewer
             eclipsing binaries than base Qwen. Both kept 31 of 33 planets,
             though they missed different stars.
           </p>
@@ -131,7 +137,21 @@
               </div>
             </div>
           </div>
-          <table id="weaker">
+          <figure class="evidence-viz" id="queue-map" hidden aria-labelledby="queue-map-label">
+            <figcaption>
+              <strong id="queue-map-label">One dot, one star</strong>
+              <span>The map follows the reviewer selected above.</span>
+            </figcaption>
+            <div class="viz-stage" id="queue-stage" aria-hidden="true">
+              <div class="viz-placeholder">Use the counts or the comparison table.</div>
+            </div>
+            <ul class="viz-legend" aria-label="Dot legend">
+              <li><i class="is-planet"></i> Known planet queued</li>
+              <li><i class="is-binary"></i> Eclipsing binary queued</li>
+              <li><i class="is-held"></i> Not queued</li>
+            </ul>
+          </figure>
+          <table id="weaker" data-planets="33" data-binaries="164">
             <caption>
               Weaker TESS signals · 197 stars
             </caption>
@@ -163,9 +183,11 @@
           <details>
             <summary>How we counted a false alarm</summary>
             <p>
-              The catalog supplies the planet and binary labels. We used the
-              original cutoffs and inference seed 43. The sample was selected
-              for evaluation, so its counts apply to these stars.
+              We fixed each threshold to retain 16 of 17 calibration planets.
+              The separate transfer test used seed 43 and two visits from
+              each of 197 stars with long coverage. We designed this test
+              after seeing the primary results. Its counts apply to this
+              sample, which has a higher proportion of binaries.
             </p>
           </details>
           <aside class="meaning">
@@ -183,11 +205,11 @@
       <section class="chapter" id="blind-test">
         <div class="wrap">
           <header class="chapter-head">
-            <p class="kicker">Independent test · 64 stars</p>
-            <h2>Does the ranking hold up?</h2>
+            <p class="kicker">01 · Separate test on 64 stars</p>
+            <h2>The numerical reviewer still led</h2>
           </header>
           <p class="tldr">
-            <b>TL;DR</b> Given one planet and one eclipsing binary from 64 stars
+            Given one planet and one eclipsing binary from 64 stars
             held out of training, base Qwen ranked the planet higher about 64%
             of the time. After training, that rose to 93%. The numerical
             reviewer reached 99% on the same stars.
@@ -246,11 +268,63 @@
               to inspect first. The numerical reviewer uses 14 measurements,
               including whether the dip repeats across visits or a second dip
               appears elsewhere in the orbit. Adding Qwen lowered the numerical
-              score from 0.9863 to 0.9761. Keep the numerical ranking first on
-              this evidence. Before adding Qwen to that queue, test whether it
-              rescues more real planets at the same number of reviews.
+              score from 0.9863 to 0.9761. The <a href="#review-budget">fixed-budget
+              comparison</a> below also favors keeping the numerical ranking first.
             </p>
           </aside>
+        </div>
+      </section>
+      <section id="review-budget" class="chapter" aria-labelledby="review-budget-title">
+        <div class="wrap">
+          <header class="chapter-head">
+            <p class="kicker">Same follow-up budget · 197 archived signals</p>
+            <h2 id="review-budget-title">Which reviewer helps an astronomer?</h2>
+          </header>
+          <p class="tldr">
+            Keep the numerical queue first. The trained Qwen
+            shortlist recovered a different known planet without increasing the total.
+          </p>
+          <div class="split">
+            <div>
+              <h3>Keep the first 15, test the last five</h3>
+              <p>
+                The first 15 numerical picks included 14 planets. The next five
+                added three more, whether we continued down that list or asked
+                trained Qwen to pick from the remaining stars. Qwen found one
+                planet the numerical list missed and gave up one it had caught.
+              </p>
+              <p>
+                At 25 reviews the two approaches tied again. We kept the first
+                20 numerical picks and varied the last five. Both added three
+                planets. We tried these budgets after seeing the results, so a
+                new sample would be needed to test any advantage.
+              </p>
+            </div>
+            <div class="panel">
+              <table>
+                <caption>Known planets among the first 20 or 25 reviews</caption>
+                <thead><tr><th scope="col">Last five picks</th><th scope="col">20</th><th scope="col">25</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Numerical</th><td>17</td><td>20</td></tr>
+                  <tr class="selected"><th scope="row">Trained Qwen</th><td>17</td><td>20</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <h3>Two planets that changed places</h3>
+          <p>These are the actual charts at the 20-review limit. Blue and green show the
+            two visits. Compare the main dip on the left with odd and even dips on the
+            right. The middle strip checks for another eclipse across the orbit.</p>
+          <div class="split">
+            <figure>
+              <img loading="lazy" src="qwen-pick.png" width="480" height="352" alt="Two-visit transit chart for the known planet promoted by trained Qwen." />
+              <figcaption><strong>Qwen’s pick.</strong> View 0117 ranked 21st numerically. Qwen brought it into the first 20.</figcaption>
+            </figure>
+            <figure>
+              <img loading="lazy" src="numerical-pick.png" width="480" height="352" alt="Two-visit transit chart for the known planet displaced by trained Qwen." />
+              <figcaption><strong>Numerical pick.</strong> View 0125 ranked 18th numerically. Qwen dropped it from the first 20.</figcaption>
+            </figure>
+          </div>
         </div>
       </section>
       <section
@@ -260,35 +334,39 @@
       >
         <div class="wrap">
           <header class="chapter-head">
-            <p class="kicker">Candidate study · TIC 288228837</p>
+            <p class="kicker">02 · Telescope follow-up · TIC 288228837</p>
             <h2 id="candidate-heading">Ten dips, two years later</h2>
           </header>
           <p class="tldr">
-            <b>TL;DR</b> We predicted ten times when an already flagged star
-            system should dim. TESS saw a dip at all ten. The repeat strengthens
-            the timing evidence. The object causing it is still uncertain.
+            We predicted ten times when an already flagged star
+            system should dim. TESS saw a dip at all ten. That strengthens the
+            alert’s timing evidence, but it does not identify which star dimmed
+            or validate a planet.
           </p>
-          <div class="split">
-            <div>
-              <h3>Make the prediction first</h3>
-              <p>
-                TESS-SPOC had already flagged a signal every 2.6581273 days in
-                sector 57. Our source-selection model, a gradient-boosted tree,
-                picked the bright star as the likely source. Transit Least
-                Squares fitted nine early dips. We saved its 2.65842030-day
-                forecast before opening sector 84.
-              </p>
+          <figure class="evidence-viz" id="forecast-story" aria-labelledby="forecast-story-label">
+            <figcaption>
+              <strong id="forecast-story-label">What we knew, and when</strong>
+              <span>Sequence only; spacing is not a time scale.</span>
+            </figcaption>
+            <div class="viz-stage" id="story-stage" hidden aria-hidden="true">
+              <div class="viz-placeholder story-placeholder"><i></i><i></i><i></i></div>
             </div>
-            <div>
-              <h3>Check a later visit</h3>
-              <p>
-                All ten covered windows dimmed in two reductions of the same
-                exposures. The original alert, TLS and Box Least Squares all
-                passed. This is a timing and source check. Qwen’s classification
-                scores come from separate experiments.
-              </p>
+            <div class="pills story-steps" id="forecast-steps" role="group" aria-label="Follow the forecast" hidden>
+              <button type="button" aria-pressed="true">1. Fit early dips</button>
+              <button type="button" aria-pressed="false">2. Save prediction</button>
+              <button type="button" aria-pressed="false">3. Check later data</button>
             </div>
-          </div>
+            <ol class="story-evidence">
+              <li><strong>Fit early dips.</strong> TESS-SPOC had already flagged a
+                2.6581273-day signal in sector 57. We selected the bright star as
+                the likely source and fitted nine early dips with Transit Least Squares.</li>
+              <li><strong>Save the prediction.</strong> We recorded the 2.65842030-day
+                forecast before opening sector 84. The later data did not set those times.</li>
+              <li><strong>Check later data.</strong> All ten covered windows dimmed in
+                two reductions of the same exposures. The original alert, Transit
+                Least Squares and Box Least Squares all passed. This was not a Qwen test.</li>
+            </ol>
+          </figure>
           <div class="event-panel" hidden>
             <div class="event-heading">
               <h3>Explore the ten dips</h3>
@@ -487,7 +565,7 @@
             <h2>Platforms used</h2>
           </header>
           <p class="tldr">
-            <b>TL;DR</b> One Modal H100 trained the adapter. The original
+            One Modal H100 trained the adapter. The original
             training job cost $0.2491 and the three-seed comparison cost
             $0.3866.
           </p>
@@ -509,12 +587,18 @@
             </div>
           </div>
           <p>
-            Hugging Face supplied the Qwen base model and the Datasets library.
-            The labels came from the ExoMiner++ catalog and the brightness
-            measurements from public TESS two-minute light curves.
+            Modal let us run short H100 jobs and reuse one checkpoint across
+            paired evaluations. We used Halo 1.3.0 for training and vLLM 0.32.0
+            for inference. Hugging Face supplies Qwen, the Datasets library,
+            artifact hosting and this static Space. GitHub holds the code.
+            Codex helped with implementation and analysis. We built charts on
+            CPU from NASA TESS two-minute SPOC light curves at MAST. Miguel
+            Martinho and colleagues’ ExoMiner++ v1.0.0 supplied labels and orbits.
+            The separate timing study uses QLP sectors 57 and 84, Gaia DR3
+            and Pan-STARRS1.
           </p>
           <p class="refs">
-            <a href="https://huggingface.co/Qwen/Qwen3.5-4B">Base model ↗</a>
+            <a href="https://huggingface.co/Qwen/Qwen3.5-4B/tree/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a">Base model ↗</a>
             <a href="https://zenodo.org/records/15466293"
               >ExoMiner++ catalog ↗</a
             >
@@ -522,7 +606,7 @@
           <aside class="meaning">
             <h3>What does this mean?</h3>
             <p>
-              These are the posted charges for individual jobs. A small
+              These are the posted charges for these three jobs only. A small
               astronomy group can use them to budget a comparable model test.
               Preparing the data, searching for orbits and obtaining telescope
               follow-up require separate resources.
@@ -533,25 +617,47 @@
       <section class="chapter" id="reproduce">
         <div class="wrap">
           <header class="chapter-head">
-            <p class="kicker">Methods and code</p>
+            <p class="kicker">03 · Methods and code</p>
             <h2>Reproduce the scores</h2>
           </header>
           <p class="tldr">
-            <b>TL;DR</b> The evaluation uses fixed star lists, chart inputs and
+            The evaluation uses fixed star lists, chart inputs and
             scoring rules. The recorded outputs can be checked independently.
           </p>
-          <p class="commands-context">
-            From the competition checkout, regrade the archived scores on CPU.
-            To rebuild the charts, use the pinned Python 3.12 environment. The
-            final command runs training in the Halo Hopper image.
-          </p>
-          <pre><code>python competition/tess-review/verify.py
-python competition/tess-review/build.py --output release-data
-python scripts/training/sft.py competition/tess-review/train.yaml</code></pre>
           <p>
-            The base and trained reviewers see the same anonymous charts. The
-            three inference seeds are 43, 44 and 45.
+            We trained a rank-16 LoRA on the language attention projections
+            for one epoch at learning rate 0.0001. Four views per star came from
+            swapping the visit colors and reflecting phase. With seed 42 and four
+            charts per update, that took 102 updates. The 34 monitoring stars
+            stayed separate from the 102 training stars and both evaluation sets.
           </p>
+          <p>
+            Both reviewers saw identical images and a single question. We ranked
+            by the difference between log probabilities for A (planet) and B (binary).
+            We matched the 32 primary pairs on period, duration and signal strength,
+            then resampled whole pairs 10,000 times. The three seeds test one
+            adapter. At the original cutoffs it kept 29 of 32 planets and passed
+            11 binaries. Base Qwen kept 30 and passed 29.
+          </p>
+          <p class="refs">
+            <a href="https://github.com/mrdavey/halo/tree/codex/qwen4b-release/competition/tess-review">Code and recipe ↗</a>
+            <a href="https://huggingface.co/daveytea/halo-tess-qwen35-4b">Adapter ↗</a>
+            <a href="https://huggingface.co/datasets/daveytea/halo-tess-review">Training and evaluation data ↗</a>
+          </p>
+          <p class="commands-context">Check the saved answers on CPU from the fork root.</p>
+          <pre><code>git clone -b codex/qwen4b-release https://github.com/mrdavey/halo.git
+cd halo
+python3 competition/tess-review/verify.py</code></pre>
+          <p>To retrain, use the Halo Hopper 1.3.0 image with TileLang 0.1.16.
+            The launcher restores the training shards and runs the supervised
+            recipe in <code>competition/tess-review/train.yaml</code>.</p>
+          <pre><code>python competition/tess-review/train.py</code></pre>
+          <p>For new predictions, use one H100 in the Halo vLLM 0.32.0-1.3.0 image.
+            The paired command runs seeds 43, 44 and 45. The separate transfer
+            check uses seed 43.</p>
+          <pre><code>python competition/tess-review/compare.py
+python competition/tess-review/score.py Qwen/Qwen3.5-4B 43 --transfer
+python competition/tess-review/score.py tuned 43 --transfer</code></pre>
           <aside class="meaning">
             <h3>What does this mean?</h3>
             <p>
@@ -570,9 +676,9 @@ python scripts/training/sft.py competition/tess-review/train.yaml</code></pre>
             <h2 id="where-next-title">Where to from here?</h2>
           </header>
           <p class="tldr">
-            <b>TL;DR</b> An observer can help identify which star dimmed.
-            With public data alone, others can build an observing guide or test
-            whether a better-trained reviewer earns its place in a follow-up queue.
+            Keep the numerical reviewer first. The next useful
+            evidence is a resolved observation of the TESS alert and a fresh,
+            equal-budget test of whether any trained reviewer adds a recovery.
           </p>
           <div class="next-projects">
             <article>
@@ -602,16 +708,16 @@ python scripts/training/sft.py competition/tess-review/train.yaml</code></pre>
                 planets. Record which planets each model misses.</p>
             </article>
             <article>
-              <h3>Find out whether a larger Qwen is worth the cost</h3>
-              <p>Train a larger Qwen on the same charts as the 4B model. Give
-                both the same held-out stars and the same number of review slots.
-                Count the planets that reach those slots and record GPU time and
-                cost. A team could then judge the price of each extra recovery,
-                or choose the smaller model if the larger one adds none.</p>
+              <h3>Test the second opinion on new stars</h3>
+              <p>The archived queues found different planets and tied on total yield. Pre-register a fresh panel and
+                review budget before testing whether a second opinion would
+                help a survey on targets it hasn’t already seen.</p>
+              <a class="textlink" href="#review-budget">See the fixed-budget result</a>
             </article>
             <article>
               <h3>Test whether Qwen helps find a new candidate</h3>
-              <p>Give the numerical reviewer and the numerical-plus-Qwen reviewer
+              <p>To test its value for discovery,
+                give the numerical reviewer and the numerical-plus-Qwen reviewer
                 the same proposed orbits on fresh stars. Allow two follow-up slots
                 per star. Save each predicted transit time before opening the next
                 telescope visit. For any repeat, check which star dimmed and whether

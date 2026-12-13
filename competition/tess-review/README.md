@@ -1,46 +1,89 @@
-# Reproduce the TESS transit reviewer
+# TESS transit review with Qwen3.5-4B
 
-From the repository root, regrade 384 archived chart scores and the numerical baseline with Python alone:
+At a supplied orbit, the Halo adapter ranked planets above binaries more often than untuned Qwen. A numerical classifier still performed best. Use the chart reader as a second opinion. It can miss genuine planets.
+
+[Submission](../SUBMISSION.md) · [Writeup](https://huggingface.co/spaces/daveytea/halo-search) · [Adapter](https://huggingface.co/daveytea/halo-tess-qwen35-4b) · [Dataset](https://huggingface.co/datasets/daveytea/halo-tess-review)
+
+## Regrade the evidence on CPU
+
+Run from the fork root. The first command needs only Python. The second also checks the paired interval using NumPy.
 
 ```sh
 python3 competition/tess-review/verify.py
+python3 competition/tess-review/verify.py --interval
 ```
 
-For a full data rebuild, create a Python 3.12 environment and install the pinned packages. The generator downloads 400 public two-minute TESS light curves, verifies their hashes and sector identities, and writes the two Arrow shards and the sealed evaluation panel. It requires an unused output path. On Linux, first run `bash competition/tess-review/linux_png.sh` and set `LD_LIBRARY_PATH="$PWD/competition/.cache/halo-png/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"` so Pillow uses the original PNG encoder.
+These commands read 384 saved primary predictions and 394 transfer predictions. They check the image identifiers, answer logs and inference code, then recompute the scores, calibrated counts and equal-budget comparisons. Add `--adapter DIRECTORY` to check the released weights and PEFT configuration. The commands do no inference.
+
+| Comparison | Base Qwen | Halo LoRA | Logistic regression |
+|---|---:|---:|---:|
+| Mean ROC AUC, 32 matched pairs | 0.6440 | 0.9329 | 0.9863 |
+| Planets retained out of 32 | 30 | 29 | 32 |
+| Binaries passed out of 32 | 29 | 11 | 6 |
+| Planets retained out of 33 on transfer | 31 | 31 | 32 |
+| Binaries passed out of 164 on transfer | 154 | 72 | 40 |
+
+One adapter trained at seed 42. Each inference seed used identical chart bytes and prompts for both arms. We give half credit for ties across all 1,024 planet–binary comparisons. The paired gain was 0.2889 with a 95% interval of 0.1646 to 0.4178. The bootstrap reused the same 10,000 draws of complete pairs across inference seeds and reviewers, with seed 1081. It measures variation across stars conditional on this fit. The equal-weight blend of calibrated ranks scored 0.9761, below logistic regression.
+
+Thresholds used the 16th highest score among 17 calibration planets. The separate transfer sample used seed 43. Two planets passed only base Qwen and two passed only the adapter. We also tested an exploratory policy of keeping the first 15 numerical picks and offering the last five slots to Qwen. Both lists contained 17 planets out of 20. At 25 reviews both found 20. See the [two real examples](showcase/index.html#review-budget) and [transfer evidence](evidence/transfer.json). No discovery claim follows from these tests.
+
+## Train on one H100
+
+The training image is Halo Hopper 1.3.0 with TileLang 0.1.16, as used on Modal. Build [the image](hopper.Dockerfile) on a Linux GPU host. Mount this checkout at `/workspace`, use that working directory and supply a writable scratch volume. The training command retrieves only the registered training and monitoring shards and verifies their hashes. It runs `python scripts/training/sft.py` with the [recipe](train.yaml), changing only input and output paths. The recorded 194.35 seconds measure the training subprocess excluding staging.
+
+```sh
+docker build -t halo-tess-train -f competition/tess-review/hopper.Dockerfile .
+# Inside halo-tess-train
+python competition/tess-review/train.py
+```
+
+Use `--training /path/to/training` for a local dataset and `--output /scratch/new-run` to retain a specific run. By default the command prints a new temporary output path. The adapter is under `adapter/checkpoint-102`. Score a retrained adapter by its local directory. New training can change weights and rankings. The paired replay below verifies the original checkpoint.
+
+## Evaluate with vLLM
+
+Use one H100 in `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0` with the submission mounted at `/workspace`. Run these commands from there. Each command starts its own vLLM engine in the evaluation image. No server URL or secret is required. [hub.json](hub.json) selects the model and data revisions. Downloads require full commit IDs and use anonymous access. Local paths work independently of the Hub.
+
+```sh
+python competition/tess-review/compare.py
+python competition/tess-review/score.py Qwen/Qwen3.5-4B 43
+python competition/tess-review/score.py daveytea/halo-tess-qwen35-4b 43
+```
+
+The first command runs the original paired comparison over seeds 43, 44 and 45 in separate processes. The single-model command takes the model and seed as positional arguments. Use the base ID above, the submitted adapter ID, `tuned` or a local adapter directory. Repeat for seeds 44 and 45. Add `--transfer` at seed 43 for the weaker-signal set. Use `--panel /path/to/panel` or `--panel /path/to/transfer` to read the corresponding local data. Use `--output /scratch/new.json` to save per-chart results. For an offline input selection, pass both `--adapter DIRECTORY` and `--panel DIRECTORY` to `compare.py`. The pinned base model must still be available.
+
+Only anonymous pixels and the fixed prompt reach the model. Both arms use one token at temperature zero, maximum length 1024, batch size up to 64, eager mode and the same pinned processor. The rank score is log P(A) minus log P(B). Each run prints ROC AUC and counts at the fixed thresholds. [The original engine](vllm_score.py) is hash-checked. The evaluator passes the 4B model and revision explicitly.
+
+For a new labeled panel, render independent stars with [charts.py](charts.py) and the same two-visit measurements. Use new PNGs, the same prompt and the structure of [panel.json](evidence/panel.json) with new case IDs, digests and labels. Call `python competition/tess-review/stride_review_eval.py --panel /scratch/fresh --seed 43 --output /scratch/base.json` and repeat with a different output and `--adapter /scratch/adapter`. Keep new tests separate from the registered scores.
+
+## Rebuild data from public observations
+
+Use Python 3.12 and the [pinned dependencies](requirements-data.txt). On Linux follow the two encoder steps before starting Python. The original PNG encoder matters for byte-identical hashes. The Hub files are already rendered.
 
 ```sh
 python3.12 -m venv .venv
 . .venv/bin/activate
 pip install -r competition/tess-review/requirements-data.txt
+if [ "$(uname -s)" = Linux ]; then
+  bash competition/tess-review/linux_png.sh
+  export LD_LIBRARY_PATH="$PWD/competition/.cache/halo-png/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+fi
 python competition/tess-review/build.py --output release-data
 python -m unittest discover -s competition/tess-review -p 'test_*.py'
 ```
 
-An optional `--measurements DIRECTORY` rebuilds from the original two compressed measurement caches, named `fair.json.gz` and `stride.json.gz`. The generator checks both hashes before use. Source identities, ephemerides, pair assignments and expected Arrow hashes are in [sources.json](sources.json). The split named `test` inside the training export is the 34-star monitoring set. The separate 64-star blind panel is the scientific test. Each star belongs to exactly one split.
+The generator verifies 794 public FITS products, star and sector identities, refits the 14-feature logistic control on training stars, and checks both Arrow hashes, 261 evaluation chart hashes and numerical predictions. It requires an unused destination. Optional `--measurements DIRECTORY` uses original hash-checked caches named `fair.json.gz`, `stride.json.gz` and `transfer.json.gz`.
 
-## Train and score
+- [Primary inputs](sources.json) include 51 training pairs, 17 monitoring pairs and 32 independent pairs. The first member of each pair is the planet. The same order applies to [calibration scores](evidence/calibration.json). All views stay with one star. We matched measured strength, period and duration within factors 1.5, 2.5 and 2 respectively on the primary test.
+- [Transfer inputs](transfer-sources.json) give the 197 other stars with measurements. The diagnostic used two visits per star from longer observing histories. In each panel, sort source keys and number views from zero. [Dataset layout](cards/training.md) describes each directory.
+- The catalog supplies period, epoch, duration and class. We detrend quality-zero two-minute flux, compare odd and even events and scan for a second eclipse. Swapping visit colors and reflecting phase gives four training views per star. No model generated the data.
 
-Run training from the repository root inside Halo’s `public.ecr.aws/whitecircle/halo:hopper-1.3.0` image with TileLang 0.1.16 on one H100. Start with a new output directory. Inference uses `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0`. Both pull the registered Qwen base revision. Each evaluation takes the base Hub ID, a local adapter directory, or an adapter Hub ID with a revision.
+## Modal and provenance
 
-```sh
-python scripts/training/sft.py competition/tess-review/train.yaml
-python competition/tess-review/score.py Qwen/Qwen3.5-4B 43
-python competition/tess-review/score.py ./release-model/checkpoint-102 43
-```
-
-Repeat both score commands for seeds 44 and 45. Add `--output FILE` to save per-chart logits for an individual run. Each model sees only the prompt and chart pixels. Labels enter after inference. Check the original adapter with `python competition/tess-review/verify.py --adapter DIRECTORY`. The registered weights hash is in [the training receipt](evidence/training.json).
-
-For the equivalent Modal route, install Modal 1.7.0 in the client environment, authenticate, and build the data first. These commands start paid H100 jobs. Each training call writes a new checkpoint to the selected volume. Pass the printed checkpoint path to the scorer. Set `HALO_RELEASE_VOLUME` to reuse an existing Modal volume or `HALO_RELEASE_DATA` to select an external prepared dataset.
+The original Modal jobs used one H100. [Training](evidence/training.json), [paired evaluation](evidence/evaluation-runtime.json), [transfer](evidence/transfer-runtime.json) and [posted USD charges](evidence/charges.json) identify the measured runs. For a separate paid rerun, use Modal 1.7.0 and a prepared local dataset. `HALO_RELEASE_DATA` selects the export directory and `HALO_RELEASE_VOLUME` selects the volume. Use the printed checkpoint path for a retrained adapter.
 
 ```sh
 modal run competition/tess-review/modal_entry.py --action train
-modal run competition/tess-review/modal_entry.py --action score --model Qwen/Qwen3.5-4B --seed 43 --output base-43.json
+modal run competition/tess-review/modal_entry.py --action score --model Qwen/Qwen3.5-4B --seed 43 --output /tmp/base-43.json
 ```
 
-## Interpretation and provenance
-
-The adapter learns to distinguish catalogued planets from eclipsing binaries after a numerical search has proposed an orbit. Ranking was evaluated on 32 disjoint planet–binary pairs. The trained numerical comparator ranked signals more accurately. The [static writeup](showcase/index.html) includes a separate timing case study of a previously flagged signal. The case study does not establish a planet discovery or validate a Qwen detection.
-
-Research commit `a0edf97658650cc92ef3bd778a07b7ef45c228b7` preserves the scientific history. The case-study page is based on `205d07e88ea5caff050b44d6110624de913eb7c6`. The split and chart design come from the research checkout's `data/fair/review` and `data/stride/review`. [The training receipt](evidence/training.json) identifies the original checkpoint, optimizer steps and Modal app. [The evaluation receipt](evidence/evaluation-runtime.json) pins the three original logs. [The results](evidence/results.json) include uncertainty and the blended comparison. [The transfer results](evidence/transfer.json) are a separate weaker-signal diagnostic. Base model and software credits are in [the submission manifest](../submission.yaml).
-
-The model and dataset card drafts are in [cards](cards/). Package the adapter directory, training export and evaluation panel separately for their respective Hub repositories. Keep the trial’s anonymous chart names and all generated bytes unchanged. The final public URLs, writeup and X post require a separate release decision.
+The [model card](cards/model.md), [dataset card](cards/training.md) and [manifest](../submission.yaml) identify third-party material. Original separable code and charts use [Apache-2.0](../../APACHE-2.0.txt). The base model license applies to the adapter. Halo retains its [own license](../../LICENSE). Adapted ExoMiner++ v1.0.0 labels and orbital parameters retain [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [static Space](showcase/README.md) includes a separate observing example from an earlier TESS alert.

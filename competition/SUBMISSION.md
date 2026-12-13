@@ -1,20 +1,42 @@
-# Reviewing TESS transits with Qwen3.5-4B
+# A second opinion for TESS transit review
 
-**Track** Hugging Face post-training (`ft-hf`), with Modal for training and evaluation.
+## Track
 
-**Team lead** @mrdavey (solo)
+- Track: `ft-hf`
+- Model: `Qwen/Qwen3.5-4B`
+- Best-use tracks: `modal`
+- Team lead: @mrdavey
+- Branch of the public fork that holds the final code: `codex/qwen4b-release` in `mrdavey/halo`
 
-**Intended public branch** `mrdavey/halo` → `codex/qwen4b-release`
+## What changed and why
 
-**Status** Private release candidate.
+A stellar eclipse can look like a planet crossing its star. We used Halo supervised fine-tuning to teach a rank-16 LoRA to read two TESS visits at a supplied orbit. We trained once on 408 charts from 102 stars, calibrated on 34 other stars and evaluated on 32 unseen planet–binary pairs.
 
-Eclipsing binaries can mimic transiting planets. We used Halo to train a rank-16 LoRA adapter to read two visits of TESS photometry at a supplied orbit. One H100 trained on 408 charts from 102 stars in 194 seconds. We reserved another 34 stars for monitoring and 64 previously unseen stars for a blind comparison.
+## Result
 
-Across three inference seeds, mean ROC AUC was **0.9329 for the adapter, 0.6440 for untuned Qwen and 0.9863 for the numerical reviewer**. The trained-minus-base difference was 0.2889 with a recorded 95% interval of 0.1646–0.4178. On a separate weaker-signal sample, base and adapter each retained 31 of 33 planets. The number of retained binaries fell from 154 to 72 out of 164. The numerical reviewer retained 32 planets and 40 binaries. The model is advisory.
+Mean ROC AUC rose from **0.6440 to 0.9329**. The paired 95% interval for the gain was 0.1646 to 0.4178. Both arms saw identical images and prompts on one H100 with vLLM 0.32.0, batch 64, maximum length 1024, temperature zero and one answer token.
 
-**Platforms used.** Modal ran Halo training and vLLM inference. The original training job cost $0.2491. The three-seed evaluation cost $0.3866. Hugging Face supplied the Qwen base model and Datasets library.
+| Inference seed | Base | Trained |
+|---|---:|---:|
+| 43 | 0.64404296875 | 0.93701171875 |
+| 44 | 0.64404296875 | 0.9326171875 |
+| 45 | 0.64404296875 | 0.92919921875 |
 
-[Reproduction commands](tess-review/README.md) · [Measured results](tess-review/evidence/results.json) · [Writeup and independent timing case study](tess-review/showcase/index.html) · [Manifest and third-party credits](submission.yaml)
+## How to reproduce
+
+```sh
+python competition/tess-review/train.py
+```
+
+Halo 1.3.0 on one Modal H100 took 3.24 minutes for training at seed 42, batch 1, four accumulation steps and one epoch. The [recipe and commands](tess-review/README.md) cover the two images. Run `python competition/tess-review/compare.py` for the paired scores or `python competition/tess-review/verify.py` for a CPU replay.
+
+## What it builds on
+
+[Qwen](https://huggingface.co/Qwen/Qwen3.5-4B), [Halo](https://github.com/whitecircle/halo), [TESS](https://archive.stsci.edu/missions-and-data/tess) and [ExoMiner++](https://doi.org/10.5281/zenodo.15466293). [Software, imagery and versions](submission.yaml) · [Interactive writeup](https://huggingface.co/spaces/daveytea/halo-search)
+
+## Limits
+
+Logistic regression led at 0.9863. On a separate 197-star test, both Qwen versions kept 31 of 33 planets, with different misses. Accepted binaries fell from 154 to 72. The model needs event times and can discard planets. The timing example follows an existing alert.
 
 ## Acknowledgment
 

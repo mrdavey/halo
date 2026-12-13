@@ -21,7 +21,14 @@ def halo_image(tag):
     return (
         modal.Image.from_registry(f"public.ecr.aws/whitecircle/halo:{tag}")
         .entrypoint([])
-        .env({"HF_HOME": MOUNT + "/hf", "WANDB_DISABLED": "true", "TOKENIZERS_PARALLELISM": "false"})
+        .env(
+            {
+                "PYTHONPATH": "/workspace",
+                "HF_HOME": MOUNT + "/hf",
+                "WANDB_DISABLED": "true",
+                "TOKENIZERS_PARALLELISM": "false",
+            }
+        )
     )
 
 
@@ -34,7 +41,16 @@ if modal.is_local():
     train_image = train_image.add_local_dir(DATA / "training", remote_path="/workspace/release-data/training")
     train_image = train_image.add_local_file(HERE / "train.yaml", remote_path="/pilot/train.yaml")
     eval_image = eval_image.add_local_dir(DATA / "panel", remote_path="/pilot/panel")
-    for filename in ("vllm_score.py", "stride_review_eval.py", "score.py", "verify.py"):
+    for filename in (
+        "vllm_score.py",
+        "stride_review_eval.py",
+        "score.py",
+        "verify.py",
+        "hub.py",
+        "hub.json",
+        "evidence/training.json",
+        "evidence/results.json",
+    ):
         eval_image = eval_image.add_local_file(HERE / filename, remote_path="/pilot/" + filename)
 
 

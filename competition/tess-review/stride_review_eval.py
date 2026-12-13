@@ -29,7 +29,7 @@ def roc_area(labels, scores):
     return sum((x > y) + 0.5 * (x == y) for x in p for y in b) / (len(p) * len(b))
 
 
-def evaluate_answers(records, labels, lines, arm):
+def margins(records, lines, arm):
     values = {}
     for row in lines:
         k = row["case"]
@@ -38,12 +38,18 @@ def evaluate_answers(records, labels, lines, arm):
         if set(row["logits"]) != {"A", "B"}:
             raise ValueError("Wrong answer classes")
         values[k] = row["logits"]["A"] - row["logits"]["B"]
+    if set(values) != set(records) or not all(math.isfinite(x) for x in values.values()):
+        raise ValueError("Incomplete or invalid answer margins")
+    return values
+
+
+def evaluate_answers(records, labels, lines, arm):
     if set(labels) != set(records):
         raise ValueError("Invalid evaluation labels")
-    return roc_area(labels, values)
+    return roc_area(labels, margins(records, lines, arm))
 
 
-def evaluate(panel, adapter, seed, output):
+def evaluate(panel, adapter, seed, output, *, paired=False, cutoffs=None):
     if output.exists():
         raise FileExistsError(output)
     data = json.loads((panel / "manifest.json").read_text())
@@ -52,7 +58,7 @@ def evaluate(panel, adapter, seed, output):
         or digest(Path(__file__).with_name("vllm_score.py").read_bytes()) != data["engine"]
     ):
         raise ValueError("Changed prompt or vLLM code")
-    if adapter.startswith("paired:"):
+    if adapter.startswith("paired:") or (paired and not adapter):
         raise ValueError("Supply a single adapter or omit it for the base model")
     records = data["records"]
     with tempfile.TemporaryDirectory() as work:
@@ -68,10 +74,18 @@ def evaluate(panel, adapter, seed, output):
             (path / (key + ".png")).write_bytes(image)
             views.append({"case": key, "sha256": record["sha256"]})
         (path / "views.json").write_text(json.dumps(views))
-        elapsed = run_engine(path, adapter, "pair", seed, MODEL, REVISION)
+        elapsed = run_engine(path, "paired:" + adapter if paired else adapter, "pair", seed, MODEL, REVISION)
         raw = (path / "results.jsonl").read_text().splitlines()
     answers = [json.loads(line) for line in raw]
-    score = evaluate_answers(records, data["labels"], answers, "adapter" if adapter else "base")
+    if paired:
+        if len(answers) != 2 * len(records):
+            raise ValueError("Incomplete paired inference")
+        score = {
+            arm: evaluate_answers(records, data["labels"], [r for r in answers if r["arm"] == arm], arm)
+            for arm in ("base", "adapter")
+        }
+    else:
+        score = evaluate_answers(records, data["labels"], answers, "adapter" if adapter else "base")
     result = {
         "seed": seed,
         "model": MODEL,
@@ -81,6 +95,18 @@ def evaluate(panel, adapter, seed, output):
         "roc_area": score,
         "inference_seconds": elapsed,
     }
+    if cutoffs is not None:
+        result["accepted"] = {}
+        for arm in ("base", "adapter"):
+            rows = [row for row in answers if row["arm"] == arm]
+            if not rows:
+                continue
+            values = margins(records, rows, arm)
+            threshold = cutoffs["trained" if arm == "adapter" else "base"]
+            result["accepted"][arm] = {
+                name: sum(label == code and values[key] >= threshold for key, label in data["labels"].items())
+                for code, name in (("A", "planet"), ("B", "binary"))
+            }
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("x") as stream:
         json.dump({**result, "answers": answers}, stream, allow_nan=False)
