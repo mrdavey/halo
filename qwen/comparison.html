@@ -27,10 +27,8 @@
             <p class="kicker">Cross-model comparison · Exploratory</p>
             <h1 id="model-title">Six models, two ways to read a star</h1>
           </header>
-          <p class="tldr"><b>TL;DR</b> Can training on numerical measurements help a model read charts?
-            We used 32 known planets and 32 eclipsing binaries from NASA’s TESS telescope.
-            Muse gained the most on charts. GPT-OSS gained the most on numbers.
-            <span class="plain"><strong>In plain English</strong> We taught six models with numbers and tested four that could also read pictures. The model that improved most depended on how we asked the question.</span></p>
+          <p class="tldr"><b>TL;DR</b> Four updates on numerical examples produced two different leaders. Muse showed the largest gain on charts. GPT-OSS improved most on numbers. We tested 32 known planets and 32 eclipsing binaries.
+            <span class="plain"><strong>In plain English</strong> We trained six models on numbers and tested four of them on pictures too. The biggest improvement depended on how we showed the same stars.</span></p>
           <p class="fine">Each model received four Halo updates on the same file of 85 numerical examples from 68 other stars.
             Unlike these pilots, the <a href="index.html#blind-test">main Qwen experiment</a> trained on charts for 102 updates.
             The two Qwen adapters answer different questions.</p>
@@ -101,9 +99,8 @@
       <section class="chapter" id="queues">
         <div class="wrap">
           <h2>Which stars made the list?</h2>
-          <p class="tldr"><b>TL;DR</b> On 197 other stars we kept the first 15 or 20 numerical picks and let each model
-            choose five more. Logistic regression alone matched or beat every combined queue.
-            <span class="plain"><strong>In plain English</strong> We left most of the shortlist alone. Letting a model choose the last five places never brought in more known planets.</span></p>
+          <p class="tldr"><b>TL;DR</b> On 197 other stars, the list with chart-trained Qwen choosing the last five places included <strong>17 planets in 20 reviews</strong> and 20 in 25.
+            <span class="plain"><strong>In plain English</strong> Qwen found a planet just below the numerical cutoff. A different planet fell out of the list. That swap is worth inspecting when telescope time is limited.</span></p>
           <table id="review-budget"><caption>Known planets among 20 or 25 reviews</caption>
             <thead><tr><th scope="col">Last five picks</th><th scope="col">20</th><th scope="col">25</th></tr></thead>
             <tbody>
@@ -115,7 +112,7 @@
           </table>
           <p class="budget-note">Muse and Inkling used their numerical fine-tunes to read charts. At 20 slots, Muse added one planet and displaced three. Inkling displaced three without adding any. At 25 slots, an equal average of the three models’ ranks also found 20 planets, swapping two relative to the numerical list.</p>
           <p class="fine">The Qwen row here uses the 102-update chart adapter. These review budgets were chosen retrospectively.</p>
-        <aside class="meaning"><h3>What this means</h3><p>Qwen and the three-model average changed which planets received attention. Neither put more planets in the queue than continuing down the numerical list.</p></aside>
+        <aside class="meaning"><h3>What this means for astronomers</h3><p>Logistic regression matched or beat every combined list at both budgets. Qwen matched its total while choosing different planets. Disagreements near the cutoff are a useful place to test a second review.</p></aside>
         </div>
       </section>
       <section class="chapter" id="sources">

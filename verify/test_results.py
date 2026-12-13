@@ -6,7 +6,7 @@ import unittest
 from html.parser import HTMLParser
 from pathlib import Path
 
-from replay import auc, results
+from replay import auc, read, results
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -25,6 +25,25 @@ class Links(HTMLParser):
 
 
 class ReportTests(unittest.TestCase):
+    def test_gain_headlines_use_the_right_denominator_and_exclude_ties(self):
+        # A reduction in binaries is different from a reduction in the whole queue.
+        counts = results()["197 stars, A planet and B binary retained"]
+        before, after = counts["base"], counts["trained"]
+        qwen = (ROOT / "qwen/index.html").read_text()
+        binaries = 1 - after["B"] / before["B"]
+        reviews = 1 - sum(after.values()) / sum(before.values())
+        self.assertIn(f"{binaries:.0%} fewer eclipsing binaries", qwen)
+        self.assertIn(f"review list by <strong>{reviews:.0%}", qwen)
+
+        # The headline counts strict wins. AUC gives ties half credit.
+        def wins(values):
+            return sum(p > b for p in values[::2] for b in values[1::2])
+
+        muse = (ROOT / "muse/index.html").read_text()
+        for run in read("muse/repeats.json").values():
+            increase = wins(run["trained"]) - wins(run["base"])
+            self.assertIn(f"{increase} more outright wins", muse)
+
     def test_report_links_and_anchors_resolve_at_project_subpath(self):
         pages = {}
         for path in ROOT.rglob("*.html"):

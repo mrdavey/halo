@@ -34,8 +34,8 @@
                 White Circle Halo Competition <i></i> Hugging Face · Modal
               </p>
               <h1>82 fewer<br /><em>false alarms.</em></h1>
-              <p class="tldr"><b>TL;DR</b> We fine-tuned Qwen3.5-4B with Halo to read transit charts from NASA’s TESS telescope. On 197 stars, the number of eclipsing binaries it flagged for follow-up fell from 154 to 72. Both versions kept 31 of 33 known planets.
-            <span class="plain"><strong>In plain English</strong> Two stars passing in front of each other can look like a planet crossing a star. After training, Qwen sent 82 fewer of these lookalikes to a person for review.</span></p>
+              <p class="tldr"><b>TL;DR</b> We fine-tuned Qwen3.5-4B with Halo to read charts from NASA’s TESS telescope. On 197 stars it flagged <strong>53% fewer eclipsing binaries</strong> for follow-up. Both versions kept 31 of 33 known planets.
+            <span class="plain"><strong>In plain English</strong> Two stars eclipsing each other can look like a planet. Training cut those false alarms from 154 to 72.</span></p>
               <div class="hero-actions">
                 <a class="action" href="#review">Explore results <span aria-hidden="true">↓</span></a>
                 <a class="textlink" href="#tic-288228837">Ten predicted dips ↘</a>
@@ -75,14 +75,9 @@
           </div>
           <a class="case-link" href="#tic-288228837">
             <strong>10 of 10 · TIC 288228837</strong>
-            <span>In a separate study, we predicted ten dips from an existing TESS alert. A visit two years later caught all ten. See the evidence ↘</span>
+            <span>Using nine early dips, we predicted all ten in a second TESS visit two years later. See our separate follow-up ↘</span>
           </a>
-          <aside class="meaning">
-            <h3>What this means</h3>
-            <p>A star can dim because a planet crosses it or because two stars eclipse each other.
-              Training shortened Qwen’s list from 185 stars to 103. The two versions
-              missed different planets. Logistic regression ranked the sample best.</p>
-          </aside>
+          <aside class="meaning"><h3>What this means for astronomers</h3><p>Qwen’s review list shrank from 185 stars to 103. That leaves 82 fewer charts to inspect for the same number of known planets. The two lists missed different planets, so the choice of targets still matters.</p></aside>
         </div>
       </section>
       <section class="chapter" id="review">
@@ -91,8 +86,8 @@
             <p class="kicker">01 · Model results</p>
             <h2>Who gets a second look?</h2>
           </header>
-          <p class="tldr"><b>TL;DR</b> On weaker signals, tuned Qwen cut the queue by 82 stars. Logistic regression made a shorter list and kept one more planet.
-            <span class="plain"><strong>In plain English</strong> We asked which faint dips deserved a second look. A simpler calculation gave the shortest list and missed just one of the 33 known planets.</span></p>
+          <p class="tldr"><b>TL;DR</b> On 197 stars with weaker signals, training shortened Qwen’s review list by <strong>44%</strong>. It kept 31 known planets and sent 72 eclipsing binaries for review.
+            <span class="plain"><strong>In plain English</strong> For every nine charts on the original list, a reviewer would now need to open about five.</span></p>
           <div class="split">
             <div>
               <h3>Choose a reviewer</h3>
@@ -178,7 +173,7 @@
               sample, which has a higher proportion of binaries.
             </p>
           </details>
-        <aside class="meaning"><h3>What this means</h3><p>The two Qwen lists each missed two planets, and they missed different ones. A shorter list can still cost an observer a real target. These counts apply to this selected sample of 33 planets and 164 binaries.</p></aside>
+        <aside class="meaning"><h3>What this means for astronomers</h3><p>Training made Qwen more selective. For this sample, logistic regression on 14 measurements gave the strongest shortlist. It kept 32 planets and flagged 40 binaries. Use that ranking first and check where Qwen disagrees.</p></aside>
         </div>
       </section>
       <section class="chapter" id="blind-test">
@@ -187,10 +182,8 @@
             <p class="kicker">Primary test · 32 matched pairs</p>
             <h2>How well did Qwen rank the stars?</h2>
           </header>
-          <p class="tldr"><b>TL;DR</b>
-            To test ranking independently of a cutoff, we matched 32 planets to 32 binaries of similar period, duration and signal strength. Training lifted Qwen’s ROC AUC from
-            <strong>0.6440 to 0.9329</strong>. Logistic regression led at 0.9863.
-            <span class="plain"><strong>In plain English</strong> Show Qwen one planet and one pair of eclipsing stars. With half credit for ties, it put the planet first about 93 times in 100, up from 64. The simpler calculation scored about 99.</span></p>
+          <p class="tldr"><b>TL;DR</b> On 32 known planets and 32 closely matched eclipsing binaries, Qwen’s mean ROC AUC rose from <strong>0.6440 to 0.9329</strong>. All three evaluation runs improved.
+            <span class="plain"><strong>In plain English</strong> Compare a planet chart with a lookalike. Qwen put the planet first about 93 times in 100 after training, up from 64, counting a tie as half.</span></p>
           <div class="split">
             <div>
               <h3>One planet, one binary</h3>
@@ -238,7 +231,7 @@
               </table>
             </div>
           </div>
-          <aside class="meaning"><h3>What this means</h3><p>Ranking improved, but a fixed threshold still matters. Tuned Qwen passed 11 binaries instead of 29 and retained 29 planets instead of 30. The numerical model kept all 32 planets and passed six binaries.</p></aside>
+          <aside class="meaning"><h3>What this means for astronomers</h3><p>Training improved the order of Qwen’s picks. At the calibrated cutoff it passed 11 binaries instead of 29 and kept 29 planets instead of 30. Logistic regression ranked highest at 0.9863, keeping all 32 planets and passing six binaries.</p></aside>
         </div>
       </section>
       <section id="review-budget" class="chapter" aria-labelledby="review-budget-title">
@@ -247,9 +240,8 @@
             <p class="kicker">Same follow-up budget · 197 archived signals</p>
             <h2 id="review-budget-title">Twenty slots for follow-up</h2>
           </header>
-          <p class="tldr"><b>TL;DR</b>
-            The numerical ranking and chart-trained Qwen each put 17 planets in the first 20 slots. They disagreed about one of them.
-            <span class="plain"><strong>In plain English</strong> Imagine you have time to check 20 signals. Letting Qwen pick the last five changed which planet you’d see, without increasing the total.</span></p>
+          <p class="tldr"><b>TL;DR</b> With 20 reviews, the list that used Qwen for the last five places included <strong>17 known planets</strong>. One had ranked 21st on measurements alone.
+            <span class="plain"><strong>In plain English</strong> Qwen brought a real planet just outside the shortlist into view. Another planet moved out, so the total stayed at 17.</span></p>
           <div class="split">
             <div>
               <h3>Keep the first 15, test the last five</h3>
@@ -291,11 +283,7 @@
               <figcaption><strong>Numerical pick.</strong> View 0125 ranked 18th numerically. Qwen dropped it from the first 20.</figcaption>
             </figure>
           </div>
-          <aside class="meaning">
-            <h3>What this means</h3>
-            <p>Keep the numerical ranking first. Use Qwen to flag disagreements for a human reviewer.
-              The evidence so far supports a second opinion. It gives us no reason to expect more planets in the same number of reviews.</p>
-          </aside>
+          <aside class="meaning"><h3>What this means for astronomers</h3><p>Both lists contained 17 planets in 20 slots and 20 planets in 25. Their disagreements give observers a way to spot promising targets just below the cutoff. We would test that approach on new stars before changing how telescope time is allocated.</p></aside>
         </div>
       </section>
       <section
@@ -309,10 +297,8 @@
             <h2 id="candidate-heading">TIC 288228837<br>Ten predictions, ten dips</h2>
           </header>
           <div class="case-lead">
-            <p class="tldr"><b>TL;DR</b> Two years after the first observation, the star field dimmed
-              in <strong>all ten windows we predicted.</strong> We verified that the signal repeats.
-              Which star dimmed is still open.
-            <span class="plain"><strong>In plain English</strong> We wrote down when the light should fade before looking at the later measurements. It faded every time we predicted. We still need to find out what blocked the light.</span></p>
+            <p class="tldr"><b>TL;DR</b> We used nine early dips to predict when the field around TIC 288228837 would dim two years later. TESS recorded a dip in <strong>all ten predicted windows</strong>. The light fell by 0.35% to 0.71%.
+            <span class="plain"><strong>In plain English</strong> We wrote down when to expect each dip before opening the later observations. All ten arrived on schedule. That gives observers a reliable starting point for the next visit.</span></p>
             <a class="action" href="#where-next">Plan an observation <span aria-hidden="true">↓</span></a>
           </div>
           <div class="case-stat">
@@ -322,14 +308,8 @@
           </div>
           <div class="case-context">
             <h3>What we contributed</h3>
-            <p>TESS-SPOC had already flagged this signal. Our separate source-ranking model selected the bright star.
-              We fitted nine early dips, locked the forecast and checked it against a later TESS visit.
-              The field dimmed in every covered window, even before any timing adjustment. Two ways of processing
-              the same exposures agreed. The original alert’s timing also passed this test.</p>
-            <p>We then checked the star’s motion and nearby sources. That gave observers a specific test
-              for this provisional planet candidate. Watch the bright star and a faint feature less than one
-              arcsecond away during the next dip. The <a href="#where-next">observing calendar</a> gives 30 windows.
-              The source model used decision trees. Qwen played no role in the forecast.</p>
+            <p>We turned an existing TESS-SPOC alert into a prediction observers can test. We fitted a 2.65842-day period to nine dips in sector 57 and saved the times before opening sector 84. Two ways of processing the same observations showed all ten dips in the original windows. The alert’s original timing also passed.</p>
+            <p>We then used Gaia measurements and images to narrow the follow-up to the bright star and a faint feature 0.992″ to its northeast. Our <a href="#where-next">observing calendar</a> gives 30 windows for watching both positions together. We used a separate decision-tree model to select the likely source and a timing fit to predict the dips. Qwen’s task was chart review.</p>
           </div>
           <div class="case-evidence">
           <div>
@@ -490,14 +470,9 @@
           <p class="fine">Times in the CSV use BJD TDB minus 2,457,000. Both reductions use the same exposures.</p>
           </div>
           </div>
-          <aside class="meaning">
-            <h3>What this means</h3>
-            <p>At the original times the weaker reduction had a signal-to-noise ratio of 14.05.
-              Moving the windows 12 minutes earlier raised it to 22.79. Only 7 of 958 trial phases
-              did as well with the same freedom to shift. That tests the timing. It cannot confirm a planet.</p>
-          </aside>
+          <aside class="meaning"><h3>What this means for astronomers</h3><p>The timing held up before any adjustment. Even the weaker reduction had a signal-to-noise ratio of 14.05. Shifting the windows 12 minutes earlier raised it to 22.79. Only 7 of 958 trial phases did as well with the same freedom to shift. The next question is which star dimmed. TIC 288228837 remains a candidate for planet follow-up. Confirmation requires identifying the source and ruling out stellar eclipses.</p></aside>
           <div class="evidence-notes">
-            <div><h3>Why keep it on the list?</h3>
+            <div><h3>What the stellar motion tells us</h3>
             <p>Gaia measured the bright star’s velocity 47 times. Its small variation makes a
               close stellar companion on the measured orbit unlikely. The odd and even dips also agree.</p></div>
             <div><h3>Which star dimmed?</h3>
@@ -545,9 +520,8 @@
             <p class="kicker">Observing plan · TIC 288228837</p>
             <h2 id="where-next-title">Where to from here?</h2>
           </header>
-          <p class="tldr"><b>TL;DR</b> Catch a full 75-minute dip in two colors. The most useful observation
-            would separate the bright star from the faint patch to its northeast.
-            <span class="plain"><strong>In plain English</strong> A sharper telescope can separate two points that blur together in TESS images. Watching both at once could tell us which one dims.</span></p>
+          <p class="tldr"><b>TL;DR</b> Our calendar gives <strong>30 observing windows</strong> for TIC 288228837. Watch the bright star and the nearby faint feature through two filters across a full 75-minute dip.
+            <span class="plain"><strong>In plain English</strong> A sharper telescope could separate the two points of light that TESS blends together. Watching both at once could tell us which one fades.</span></p>
           <div class="plan">
             <figure>
               <a href="tic-288228837-observer.html#finder"><img src="tic-288228837-detail.png" loading="lazy"

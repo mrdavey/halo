@@ -18,9 +18,9 @@
         <div class="story">
           <p class="tag">White Circle Halo Competition · Meta post-training</p>
           <h1>Trained on numbers.<br><em>Better on charts.</em></h1>
-          <p class="tldr"><b>TL;DR</b> We fine-tuned Meta’s Muse Glimmer 30B with Halo on numerical measurements of starlight. On charts of other stars, its ranking score rose from <strong>0.5479 to 0.7573</strong>.
-            <span class="plain"><strong>In plain English</strong> We taught Muse with numbers alone. When shown a planet chart and a lookalike, it scored about 76 out of 100 for putting the planet first, up from 55, counting a tie as half.</span></p>
-          <aside class="meaning"><h3>What this means</h3><p>The model learned something useful for reading images. On numbers, it gave every star the same score.</p></aside>
+          <p class="tldr"><b>TL;DR</b> Four Halo updates on numbers alone improved Meta Muse Glimmer 30B’s ability to read charts of other stars. Its ranking score rose from <strong>0.5479 to 0.7573</strong> across three runs.
+            <span class="plain"><strong>In plain English</strong> Muse learned from eight written examples. On pictures, it then scored about 76 out of 100 for putting planets ahead of lookalikes, up from 55, counting ties as half.</span></p>
+          <aside class="meaning"><h3>What this means for astronomers</h3><p>A survey can have years of measurements and few labeled images. Here, training on those measurements alone helped Muse read charts of stars it had never seen in training.</p></aside>
           <a class="jump" href="#results">Read the evidence ↓</a>
         </div>
         <div class="lab">
@@ -54,8 +54,8 @@
       <div class="wrap split">
         <div><p class="tag">01 · A test of transfer</p>
           <h2>Same stars, different inputs</h2>
-          <p class="tldr"><b>TL;DR</b> Tuned Muse ranked the planet higher in 666 of 1,024 comparisons, up from 411.
-            <span class="plain"><strong>In plain English</strong> Each of 32 planets went up against each of 32 pairs of eclipsing stars. Those 1,024 matchups reuse the same 64 examples. The count above includes only outright wins.</span></p>
+          <p class="tldr"><b>TL;DR</b> After training, Muse ranked the planet higher in <strong>666 of 1,024 comparisons</strong>, up from 411. That is 255 more outright wins.
+            <span class="plain"><strong>In plain English</strong> We compared each of 32 planets with each of 32 pairs of eclipsing stars. The same 64 stars appear throughout the grid. Ties are separate here.</span></p>
           <p>A dip in starlight can come from a planet crossing a star or two stars eclipsing each other.
             To test how well Muse distinguishes them, we matched 32 known planets with 32 eclipsing binaries by period, duration and signal strength.
             We supplied the event times. NASA’s TESS telescope provided the brightness measurements.</p>
@@ -80,7 +80,7 @@
           <p class="note">We identified Muse after comparing six numerical fits and four on charts. These intervals have no adjustment for multiple comparisons. A fresh panel would test replication.</p>
         </div>
       </div>
-      <div class="wrap"><aside class="meaning"><h3>What this means</h3><p>The test measures how well Muse orders known signals. The result gives us a reason to try the same recipe on fresh stars. It cannot tell us how many new planets a survey would find.</p></aside></div>
+      <div class="wrap"><aside class="meaning"><h3>What this means for astronomers</h3><p>The improvement was specific to charts. On numerical prompts the trained model gave every star the same score. The next test is to repeat the chart result with new stars and a new training run.</p></aside></div>
     </section>
     <section id="example" class="paper">
       <div class="wrap">
@@ -107,8 +107,8 @@
     <section class="paper" id="controls">
       <div class="wrap split">
         <div><p class="tag">02 · The observing queue</p><h2>Would this save telescope time?</h2>
-          <p class="tldr"><b>TL;DR</b> At 20 reviews, tuned Muse kept 15 planets. Logistic regression alone kept 17.
-            <span class="plain"><strong>In plain English</strong> With time to inspect only 20 signals, the simpler calculation would have put two more known planets in front of an astronomer.</span></p>
+          <p class="tldr"><b>TL;DR</b> When Muse picked the final five targets, training added <strong>one known planet</strong> at each review budget. The count rose from 14 to 15 in 20 reviews and from 17 to 18 in 25.
+            <span class="plain"><strong>In plain English</strong> With the same number of charts to inspect, a reviewer saw one more real planet on each list after training.</span></p>
           <p>On 197 different stars with weaker signals we asked what an observer could do with limited time.
             Logistic regression ranked the signals from 14 measurements, including dip shape and agreement between visits.
             We kept its first 15 picks and let each version of Muse select five more from the remaining charts.</p>
@@ -124,7 +124,7 @@
           <p class="note">For 25 slots we kept the first 20 numerical picks. Muse added one planet and displaced three compared with the all-numerical list at both budgets.</p>
         </div>
       </div>
-      <div class="wrap"><aside class="meaning"><h3>What this means</h3><p>Keep the numerical ranking first. Better chart scores helped Muse against its own baseline, but the trained model still put fewer planets into the queue than the numerical method.</p></aside></div>
+      <div class="wrap"><aside class="meaning"><h3>What this means for astronomers</h3><p>Tuned Muse put one more planet on each list than base Muse. Logistic regression alone placed 17 planets in 20 reviews and 20 in 25, two more than tuned Muse each time. It remains the stronger first choice for this sample. The one-planet gain gives us a reason to test this training method on a fresh sample.</p></aside></div>
     </section>
     <section class="paper" id="methods">
       <div class="wrap">

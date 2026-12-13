@@ -31,7 +31,7 @@
         <div>
           <p class="label">White Circle Halo Competition · Post-training</p>
           <h1 id="title">Reading the dips<br>in <em>starlight.</em></h1>
-          <p>When a star dims, a planet may be crossing it. Two stars eclipsing each other can look much the same. We used Halo to test how well two models could tell them apart in NASA’s TESS observations.</p>
+          <p>We taught two models to tell planet transits from stellar eclipses in NASA’s TESS data. In a separate study, we predicted ten dips in starlight. TESS recorded all ten.</p>
         </div>
         <div class="sky" aria-hidden="true">
           <svg viewBox="0 0 460 300" fill="none">
@@ -65,7 +65,7 @@
         <div>
           <span class="label">TIC 288228837 · Telescope follow-up</span>
           <h2>Ten predictions, ten dips</h2>
-          <p>Two years after an alert from NASA’s TESS telescope, the field dimmed in every window we predicted. Our separate follow-up study points to where observers should look next.</p>
+          <p>Nine dips gave us a forecast for a TESS visit two years later. The field dimmed in all ten predicted windows. We narrowed the follow-up to two points less than one arcsecond apart.</p>
           <span class="read">See what we verified <span aria-hidden="true">→</span></span>
         </div>
         <div class="dips">
@@ -77,22 +77,23 @@
         <a class="report" href="qwen/">
           <span class="label">01 · Qwen3.5-4B</span>
           <h2>82 fewer false alarms</h2>
-          <p>Training on transit charts cut the number of binaries sent for follow-up from 154 to 72. Both versions kept 31 of 33 known planets.</p>
+          <p>Qwen flagged 53% fewer stellar eclipses for follow-up after training. It kept 31 of 33 known planets, matching its original count.</p>
           <span class="read">Read the Qwen report <span aria-hidden="true">→</span></span>
         </a>
         <a class="report muse" href="muse/">
           <span class="label">02 · Meta Muse Glimmer 30B</span>
           <h2>From numbers to charts</h2>
-          <p>After four updates on text alone, Muse ranked planets better on charts. On numerical prompts it gave every star the same score.</p>
+          <p>Four training updates on numbers alone gave Muse 255 more correct rankings in 1,024 comparisons of planet and binary charts.</p>
           <span class="read">Read the Muse report <span aria-hidden="true">→</span></span>
         </a>
       </section>
       <section class="brief" aria-labelledby="brief">
-        <h2 id="brief">What this means</h2>
+        <h2 id="brief">What the models learned</h2>
         <div>
-          <p><b>TL;DR</b> Both models improved on charts. Logistic regression still found as many or more known planets for the same review time.
-            <span class="plain"><strong>In plain English</strong> If an astronomer can check just 20 signals, a simple calculation still puts as many real planets on the list as either model, or more.</span></p>
-          <p>Qwen learned from images. Muse trained on numerical summaries. Both used the same 64 test stars, but the training sets and budgets differed. Each report compares a model with its own starting point.</p>
+          <p><b>TL;DR</b> Training improved both models’ ability to rank planets ahead of eclipsing stars on 64 test stars. Qwen’s score rose from 0.644 to 0.933. Muse’s rose from 0.548 to 0.757.
+            <span class="plain"><strong>In plain English</strong> We compared the scores each model gave a planet and a lookalike. Both models got better at putting the planet first. Only Qwen trained on pictures.</span></p>
+          <h3>What this means for astronomers</h3>
+          <p>For a shortlist of 20 signals, logistic regression kept 17 known planets. Letting Qwen choose the last five kept 17 too, while Muse kept 15. The models also surfaced planets the numerical list missed. Those disagreements are worth a closer look.</p>
           <a href="qwen/comparison.html">Compare all six numerical fine-tunes →</a>
         </div>
       </section>
@@ -101,10 +102,10 @@
       <div>
         <p class="label">Our follow-up of a TESS alert</p>
         <h2>Which star is dimming?</h2>
-        <p><b>TL;DR</b> We used nine dips near TIC 288228837 to predict ten more. We saved the times before checking the second TESS visit. All ten windows showed a dip.
-            <span class="plain"><strong>In plain English</strong> The light faded on schedule two years later. That tells us when to point a telescope, even though we don’t yet know what blocked the light.</span></p>
+        <p><b>TL;DR</b> Our follow-up of a TESS alert near TIC 288228837 verified a signal that repeats every 2.658 days. We turned the measured timings into a calendar of 30 observing windows.
+            <span class="plain"><strong>In plain English</strong> We know when to watch the light fade again. A sharper telescope can help identify which point of light is dimming.</span></p>
         <h3>What this means</h3>
-        <p>Our follow-up narrowed the next test to two positions less than one arcsecond apart. We propose this target for planet follow-up. A hidden pair of eclipsing stars could still explain the dips.</p>
+        <p>Watch the bright star and the faint feature to its northeast during the same dip. That observation could distinguish a planet candidate from a nearby pair of eclipsing stars. The source remains unresolved.</p>
       </div>
       <div class="follow-links">
         <a href="qwen/#forecast-story">See the ten events →</a>
