@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Six-model comparison · Halo Search appendix</title>
+    <link rel="stylesheet" href="results.css?v=fea2f3f77a" />
+    <style>
+      #model-title { font-size: clamp(2.55rem, 6vw, 4.7rem); letter-spacing: -.035em; text-wrap: balance; }
+      .model-picker { margin-top: 1.6rem; }
+      #queues { background: #e9efe8; }
+      #queues h2, #sources h2 { margin-bottom: .45em; }
+      #sources li { overflow-wrap: anywhere; padding: 6px 0; }
+      .topbar nav { display: flex; width: auto; }
+      .topbar nav a { padding: .7rem 0; }
+    </style>
+  </head>
+  <body>
+    <header class="topbar"><div class="wrap">
+      <a class="brand" href="index.html"><i class="brand-icon" aria-hidden="true"></i>Halo Search</a>
+      <nav aria-label="Appendix"><a href="index.html">← Qwen report</a><a href="#queues">Review budgets</a><a href="#sources">Sources</a></nav>
+    </div></header>
+    <main>
+      <section class="chapter" id="models" aria-labelledby="model-title">
+        <div class="wrap">
+          <header class="chapter-head">
+            <p class="kicker">Cross-model comparison · Exploratory</p>
+            <h1 id="model-title">Six models, two ways to read a star</h1>
+          </header>
+          <p class="tldr"><b>TL;DR</b> Can training on numerical measurements help a model read charts?
+            We used 32 known planets and 32 eclipsing binaries from NASA’s TESS telescope.
+            Muse gained the most on charts. GPT-OSS gained the most on numbers.</p>
+          <p class="fine">Each model received four Halo updates on the same file of 85 numerical examples from 68 other stars.
+            Unlike these pilots, the <a href="index.html#blind-test">main Qwen experiment</a> trained on charts for 102 updates.
+            The two Qwen adapters answer different questions.</p>
+          <fieldset class="model-picker">
+            <legend>Compare the test inputs</legend>
+            <input id="see-charts" name="modality" type="radio" checked><label for="see-charts">Transit charts</label>
+            <input id="see-numbers" name="modality" type="radio"><label for="see-numbers">Numerical data</label>
+            <div class="model-panel charts">
+              <table id="scores-charts">
+                <caption>Image transfer · ROC AUC on the same 64 stars</caption>
+                <thead><tr><th scope="col">Model</th><th scope="col">Base</th><th scope="col">Tuned</th><th scope="col">Change</th><th scope="col">Paired 95% interval</th></tr></thead>
+                <tbody>
+                  <tr data-model="muse"><th scope="row">Muse Glimmer 30B</th>
+                    <td>0.5479</td><td>0.7607</td><td class="gain">+0.2129</td>
+                    <td>+0.0810 to +0.3486</td></tr>
+                  <tr data-model="gemma"><th scope="row">Gemma 4 26B A4B</th>
+                    <td>0.6987</td><td>0.7290</td><td class="gain">+0.0303</td>
+                    <td>−0.0811 to +0.1465</td></tr>
+                  <tr data-model="qwen-fresh"><th scope="row">Qwen3.5-4B</th>
+                    <td>0.6343</td><td>0.6348</td><td class="gain">+0.0005</td>
+                    <td>−0.0566 to +0.0547</td></tr>
+                  <tr data-model="inkling"><th scope="row">Inkling 2 Mini</th>
+                    <td>0.7593</td><td>0.6689</td><td class="loss">−0.0903</td>
+                    <td>−0.1841 to +0.0068</td></tr>
+                </tbody>
+              </table>
+              <p><strong>Muse had the largest gain on charts.</strong> Its ranking improved by 0.2129.
+                GPT-OSS and Nemotron accept text only. We had no completed Mistral checkpoint.</p>
+            </div>
+            <div class="model-panel numbers">
+              <table id="scores-numbers">
+                <caption>Numerical test · ROC AUC on the same 64 stars</caption>
+                <thead><tr><th scope="col">Model</th><th scope="col">Base</th><th scope="col">Tuned</th><th scope="col">Change</th><th scope="col">Paired 95% interval</th></tr></thead>
+                <tbody>
+                  <tr data-model="gptoss"><th scope="row">GPT-OSS 20B</th>
+                    <td>0.3545</td><td>0.5332</td><td class="gain">+0.1787</td>
+                    <td>−0.0547 to +0.4063</td></tr>
+                  <tr data-model="qwen-fresh"><th scope="row">Qwen3.5-4B</th>
+                    <td>0.3354</td><td>0.4141</td><td class="gain">+0.0786</td>
+                    <td>−0.0142 to +0.1733</td></tr>
+                  <tr data-model="nemotron"><th scope="row">Nemotron 3.5 Lightning 30B A3B</th>
+                    <td>0.5415</td><td>0.5459</td><td class="gain">+0.0044</td>
+                    <td>−0.1377 to +0.1470</td></tr>
+                  <tr data-model="inkling"><th scope="row">Inkling 2 Mini</th>
+                    <td>0.8706</td><td>0.8662</td><td class="loss">−0.0044</td>
+                    <td>−0.0811 to +0.0820</td></tr>
+                  <tr data-model="muse"><th scope="row">Muse Glimmer 30B</th>
+                    <td>0.5332</td><td>0.5000</td><td class="loss">−0.0332</td>
+                    <td>−0.1597 to +0.0977</td></tr>
+                  <tr data-model="gemma"><th scope="row">Gemma 4 26B A4B</th>
+                    <td>0.8481</td><td>0.7749</td><td class="loss">−0.0732</td>
+                    <td>−0.1675 to +0.0151</td></tr>
+                </tbody>
+              </table>
+              <p><strong>GPT-OSS gained the most on numbers.</strong> Its final score was close to chance.
+                Inkling ranked highest after training. All six intervals include zero.
+                Muse gave identical A and B scores on all 64 cases at native precision.</p>
+            </div>
+          </fieldset>
+          <p class="fine">ROC AUC measures how often a planet outranks a binary across 1,024 comparisons.
+            Ties count half. Intervals for the change use 10,000 resamples of the 32 matched pairs.
+            These are retrospective tests with no correction for comparing multiple models. Batching and packing varied.</p>
+          <p class="fine">A separate FP32 output projection broke the numerical ties for Muse, but its score fell
+            from 0.5293 to 0.4424. The tables show native precision.</p>
+        <aside class="meaning"><h3>What this means</h3><p>Input format changed which fine-tune looked most promising. The GPT-OSS gain still left it near chance, and Muse’s improvement on charts merits a fresh test. These numbers alone cannot tell us which model would save observing time.</p></aside>
+        </div>
+      </section>
+      <section class="chapter" id="queues">
+        <div class="wrap">
+          <h2>Which stars made the list?</h2>
+          <p class="tldr"><b>TL;DR</b> On 197 other stars we kept the first 15 or 20 numerical picks and let each model
+            choose five more. Logistic regression alone matched or beat every combined queue.</p>
+          <table id="review-budget"><caption>Known planets among 20 or 25 reviews</caption>
+            <thead><tr><th scope="col">Last five picks</th><th scope="col">20</th><th scope="col">25</th></tr></thead>
+            <tbody>
+                  <tr><th scope="row">Numerical</th><td>17</td><td>20</td></tr>
+                  <tr class="selected"><th scope="row">Chart-trained Qwen</th><td>17</td><td>20</td></tr>
+                  <tr><th scope="row">Tuned Muse</th><td>15</td><td>18</td></tr>
+                  <tr><th scope="row">Tuned Inkling</th><td>14</td><td>17</td></tr>
+            </tbody>
+          </table>
+          <p class="budget-note">Muse and Inkling used their numerical fine-tunes to read charts. At 20 slots, Muse added one planet and displaced three. Inkling displaced three without adding any. At 25 slots, an equal average of the three models’ ranks also found 20 planets, swapping two relative to the numerical list.</p>
+          <p class="fine">The Qwen row here uses the 102-update chart adapter. These review budgets were chosen retrospectively.</p>
+        <aside class="meaning"><h3>What this means</h3><p>Qwen and the three-model average changed which planets received attention. Neither put more planets in the queue than continuing down the numerical list.</p></aside>
+        </div>
+      </section>
+      <section class="chapter" id="sources">
+        <div class="wrap">
+          <h2>Inputs and replay</h2>
+          <p class="tldr"><b>TL;DR</b> The GitHub replay uses saved answer scores and needs no model downloads.</p>
+          <p>Modal ran the numerical pilots with Halo 1.3.1. The two-visit measurements use NASA TESS SPOC data
+            and labels and orbits from Martinho et al., <a href="https://doi.org/10.5281/zenodo.15466293">ExoMiner++ v1.0.0</a>.</p>
+          <ul>
+              <li><a href="https://huggingface.co/openai/gpt-oss-20b/tree/6cee5e81ee83917806bbde320786a8fb61efebee">openai/gpt-oss-20b</a> · <code>6cee5e81ee</code></li>
+              <li><a href="https://huggingface.co/Qwen/Qwen3.5-4B/tree/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a">Qwen/Qwen3.5-4B</a> · <code>851bf6e806</code></li>
+              <li><a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16/tree/a9904d24bcc1d289a1950fa9d2b978c47cf903b9">nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16</a> · <code>a9904d24bc</code></li>
+              <li><a href="https://huggingface.co/thinkingmachines/Inkling-2-Mini/tree/5703cc202c340ac1bfcaa761345d5fd4cfc1d21c">thinkingmachines/Inkling-2-Mini</a> · <code>5703cc202c</code></li>
+              <li><a href="https://huggingface.co/meta-models/Muse-Glimmer-30B/tree/1297fd7dfeac4598948a5d15886968435c81c2b7">meta-models/Muse-Glimmer-30B</a> · <code>1297fd7dfe</code></li>
+              <li><a href="https://huggingface.co/google/gemma-4-26B-A4B-it/tree/4d7ae4984b7db7de8f8457170b3f1a419ee76d52">google/gemma-4-26B-A4B-it</a> · <code>4d7ae4984b</code></li>
+          </ul>
+          <p>The <a href="https://github.com/mrdavey/halo/tree/halo-showcase-pages/verify">saved margins and revisions</a>
+            reproduce the results on CPU with Python and NumPy. From the GitHub Pages branch root run</p>
+          <pre><code>python3 verify/replay.py</code></pre>
+          <a class="textlink" href="index.html#review-budget">← Return to the Qwen results</a> · <a class="textlink" href="../muse/">Muse study ↗</a>
+        <aside class="meaning"><h3>What this means</h3><p>You can reproduce the ranking and review counts for these stars. Different batch sizes and training schedules limit what this tells us about model size.</p></aside>
+        </div>
+      </section>
+    </main>
+    <footer><div class="wrap"><span>Team lead: @mrdavey</span><a href="#models">Back to top ↑</a></div></footer>
+  </body>
+</html>

@@ -1,0 +1,37 @@
+model_name_or_path: meta-models/Muse-Glimmer-30B
+model_revision: 1297fd7dfeac4598948a5d15886968435c81c2b7
+use_liger_kernel: false
+dataset:
+- ./train.jsonl
+conversation_field: messages
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules: .*language_model\.layers\.\d+\.(self_attn\.(original_attention\.)?(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))
+per_device_train_batch_size: 2
+per_device_eval_batch_size: 2
+num_train_epochs: 1.0
+gradient_accumulation_steps: 1
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 0.0001
+lr_scheduler_type: cosine
+warmup_steps: 0
+max_length: 4096
+packing: false
+output_dir: ./muse-output
+eval_strategy: 'no'
+save_total_limit: 1
+save_only_model: true
+logging_steps: 1
+logging_first_step: true
+report_to: none
+dataloader_num_workers: 4
+chat_template: jinja-templates/muse-glimmer/muse-glimmer-reasoning-effort.jinja
+force_chat_template: true
+assistant_message_template: <|start|>assistant
+seed: 42
+max_steps: 4
+push_to_hub: false
+save_strategy: steps
+save_steps: 4

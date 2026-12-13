@@ -1,0 +1,17 @@
+name: Verify research reports
+on:
+  push:
+    branches: [halo-showcase-pages]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s verify
+      - run: python3 verify/replay.py
+      - run: node --check qwen/results.js && node --check muse/matrix.js

@@ -1,0 +1,36 @@
+model_name_or_path: Qwen/Qwen3.5-4B
+model_revision: 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a
+dataset:
+  - ./release-data/training
+conversation_field: texts
+images_field: images
+assistant_message_template: "<|im_start|>assistant\n<think>\n\n</think>\n\n"
+train_on_completions_only: true
+max_length: 1024
+attn_implementation: eager
+packing: false
+padding_free: false
+use_liger_kernel: false
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_target_modules: '.*language_model\.layers\.\d+\.self_attn\.(q_proj|k_proj|v_proj|o_proj)'
+learning_rate: 0.0001
+num_train_epochs: 1
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 4
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+bf16: true
+output_dir: ./release-model
+eval_strategy: epoch
+save_strategy: epoch
+save_total_limit: 1
+logging_steps: 1
+remove_unused_columns: false
+report_to: none
+seed: 42
+pad_token: <|endoftext|>
+eos_token: <|im_end|>

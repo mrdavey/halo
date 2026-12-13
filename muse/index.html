@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>How Muse reads a transit · Halo Search</title>
+  <link rel="stylesheet" href="muse.css?v=29c089ebdd">
+  <script src="matrix.js" defer></script>
+</head>
+<body>
+  <header class="wrap"><a class="brand" href="../"><i aria-hidden="true"></i>Halo Search</a>
+    <nav><a href="#results">Results</a><a href="#controls">Follow-up</a><a href="#methods">Methods</a></nav>
+  </header>
+  <main id="top">
+    <section class="hero">
+      <div class="wrap split">
+        <div class="story">
+          <p class="tag">White Circle Halo Competition · Meta post-training</p>
+          <h1>Trained on numbers.<br><em>Better on charts.</em></h1>
+          <p class="tldr"><b>TL;DR</b> We fine-tuned Meta’s Muse Glimmer 30B with Halo on numerical measurements of starlight. On charts of other stars, its ranking score rose from <strong>0.5479 to 0.7607</strong>.</p>
+          <aside class="meaning"><h3>What this means</h3><p>The model learned something useful for reading images. On numbers, it gave every star the same score.</p></aside>
+          <a class="jump" href="#results">Read the evidence ↓</a>
+        </div>
+        <div class="lab">
+          <form id="explore" hidden>
+            <fieldset><legend>Input</legend>
+              <input id="charts" type="radio" name="mode" value="charts" checked><label for="charts">Charts</label>
+              <input id="numbers" type="radio" name="mode" value="numbers"><label for="numbers">Numbers</label>
+            </fieldset>
+            <fieldset><legend>Model</legend>
+              <input id="base" type="radio" name="arm" value="base"><label for="base">Base</label>
+              <input id="tuned" type="radio" name="arm" value="trained" checked><label for="tuned">Tuned</label>
+            </fieldset>
+          </form>
+          <div class="matrix" aria-live="polite">
+            <canvas width="576" height="576" id="grid" aria-label="32 rows of planets by 32 columns of eclipsing binaries. Totals are listed beside the graphic."></canvas>
+            <div>
+              <span id="result-label">Tuned · Charts</span>
+              <strong id="auc">0.7607</strong><span>ROC AUC</span>
+              <dl>
+                <dt>Planet higher</dt><dd id="wins">675</dd>
+                <dt>Tie</dt><dd id="ties">208</dd>
+                <dt>Binary higher</dt><dd id="losses">141</dd>
+              </dl>
+            </div>
+          </div>
+          <p class="note">Each cell compares one planet with one binary. Read across a row to see how one planet ranks against all 32 binaries.</p>
+        </div>
+      </div>
+    </section>
+    <section id="results" class="paper">
+      <div class="wrap split">
+        <div><p class="tag">01 · A test of transfer</p>
+          <h2>Same stars, different inputs</h2>
+          <p class="tldr"><b>TL;DR</b> Tuned Muse ranked the planet higher in 675 of 1,024 comparisons, up from 418.</p>
+          <p>A dip in starlight can come from a planet crossing a star or two stars eclipsing each other.
+            To test how well Muse distinguishes them, we matched 32 known planets with 32 eclipsing binaries by period, duration and signal strength.
+            We supplied the event times. NASA’s TESS telescope provided the brightness measurements.</p>
+          <p>Both versions saw the same anonymous inputs. Each chart showed two TESS visits, alternating dips and a search for a second eclipse.</p>
+          <p>ROC AUC gives one point when a planet ranks higher and half a point for a tie, averaged over all 1,024 comparisons. These comparisons reuse 64 stars. The chart grid above shows the recorded outcomes.</p>
+        </div>
+        <div class="result">
+          <table>
+            <caption>One paired run on 64 stars · ROC AUC</caption>
+            <thead><tr><th scope="col">Input</th><th scope="col">Base</th><th scope="col">Tuned</th><th scope="col">Change</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Charts</th><td>0.5479</td><td>0.7607</td><td>+0.2129</td></tr>
+              <tr><th scope="row">Numbers</th><td>0.5332</td><td>0.5000</td><td>−0.0332</td></tr>
+            </tbody>
+          </table>
+          <p>The paired 95% interval was +0.0810 to +0.3486 for charts and −0.1597 to +0.0977 for numbers. We resampled 32 complete pairs 10,000 times.</p>
+          <p class="note">We identified Muse after comparing six numerical fits and four on charts. These intervals have no adjustment for multiple comparisons. A fresh panel would test replication.</p>
+        </div>
+      </div>
+      <div class="wrap"><aside class="meaning"><h3>What this means</h3><p>The test measures how well Muse orders known signals. The result gives us a reason to try the same recipe on fresh stars. It cannot tell us how many new planets a survey would find.</p></aside></div>
+    </section>
+    <section id="example" class="paper">
+      <div class="wrap">
+        <p class="tag">The first matched pair</p>
+        <h2>What did the model see?</h2>
+        <p class="tldr"><b>TL;DR</b> Base Muse tied these two charts. After training, it ranked the planet just above the binary.</p>
+        <div class="split examples">
+          <figure>
+            <img src="example-planet.png" alt="A broad, flat-bottomed dip in the main transit and a small peak in the secondary scan." width="480" height="352" loading="lazy">
+            <figcaption><strong>Known planet · view 0009</strong><br>Base −1.00 · Tuned −1.00</figcaption>
+          </figure>
+          <figure>
+            <img src="example-binary.png" alt="A more pointed main dip and a large second eclipse near the middle of the orbit." width="480" height="352" loading="lazy">
+            <figcaption><strong>Eclipsing binary · view 0000</strong><br>Base −1.00 · Tuned −1.25</figcaption>
+          </figure>
+        </div>
+        <p>Blue and green show two visits. The top panels show the main dip and alternating events.
+          The middle strip searches for a second eclipse. Each score is the model’s raw preference for planet over binary.
+          A larger number ranks higher.</p>
+        <aside class="meaning"><h3>What this means</h3><p>The binary moved down. The planet’s score stayed the same. Both scores remained negative, so the better ranking alone would not give a correct planet label at a zero cutoff.</p></aside>
+      </div>
+    </section>
+    <section class="paper" id="controls">
+      <div class="wrap split">
+        <div><p class="tag">02 · The observing queue</p><h2>Would this save telescope time?</h2>
+          <p class="tldr"><b>TL;DR</b> At 20 reviews, tuned Muse kept 15 planets. Logistic regression alone kept 17.</p>
+          <p>On 197 different stars with weaker signals we asked what an observer could do with limited time.
+            Logistic regression ranked the signals from 14 measurements, including dip shape and agreement between visits.
+            We kept its first 15 picks and let each version of Muse select five more from the remaining charts.</p>
+          <p>This sample contained 33 planets and 164 binaries. We tried both budgets after the main experiment.</p>
+        </div>
+        <div class="result">
+          <table><caption>Known planets within each review budget</caption>
+            <thead><tr><th scope="col">Last five picks</th><th scope="col">20 slots</th><th scope="col">25 slots</th></tr></thead>
+            <tbody><tr><th scope="row">Base Muse</th><td>14</td><td>17</td></tr>
+            <tr><th scope="row">Tuned Muse</th><td>15</td><td>18</td></tr>
+            <tr><th scope="row">Logistic regression</th><td>17</td><td>20</td></tr></tbody>
+          </table>
+          <p class="note">For 25 slots we kept the first 20 numerical picks. Muse added one planet and displaced three compared with the all-numerical list at both budgets.</p>
+        </div>
+      </div>
+      <div class="wrap"><aside class="meaning"><h3>What this means</h3><p>Keep the numerical ranking first. Better chart scores helped Muse against its own baseline, but the trained model still put fewer planets into the queue than the numerical method.</p></aside></div>
+    </section>
+    <section class="paper" id="methods">
+      <div class="wrap">
+        <p class="tag">03 · Methods</p><h2>Four updates, eight examples</h2>
+        <p class="tldr"><b>TL;DR</b> Halo trained a small adapter on text alone. We kept every visit to each test star out of training.</p>
+        <div class="split">
+          <div>
+            <p>The training file contained 85 text examples from 68 stars. Seventeen difficult examples appeared twice.
+              Each had 14 measurements from two visits and a one-letter answer. We used supervised fine-tuning at seed 42. We ran four Halo updates at batch two, so only eight row presentations reached the model. The rank-64 LoRA used a learning rate of 0.0001, maximum length 4,096 and no packing.</p>
+            <p>We compared the raw answer scores for A (planet) and B (binary) in one paired BF16 pass, one input at a time, without sampling. Scores use the A logit minus the B logit. All numerical cases tied after tuning. Reprojecting the output in FP32 broke the ties but also reduced numerical AUC, from 0.5293 to 0.4424.</p>
+          </div>
+          <div>
+            <p>Use Python 3.10 or later to replay both inputs, the precision diagnostic and the two review budgets from the <a href="https://github.com/mrdavey/halo/blob/halo-showcase-pages/verify/muse/scores.json">stored Muse scores</a>.</p>
+            <pre><code>git clone --depth 1 -b halo-showcase-pages https://github.com/mrdavey/halo.git
+cd halo
+python3 verify/replay.py</code></pre>
+            <p>The original run used Halo’s Blackwell 1.3.1 image. See the <a href="https://github.com/mrdavey/halo/blob/halo-showcase-pages/verify/muse/train.yaml">recipe</a>,
+            <a href="https://github.com/mrdavey/halo/blob/halo-showcase-pages/verify/replay.py">grading code</a> and <a href="https://github.com/mrdavey/halo/blob/halo-showcase-pages/verify/queues.json">review margins</a> on GitHub.</p>
+          </div>
+        </div>
+      </div>
+      <div class="wrap"><aside class="meaning"><h3>What this means</h3><p>This is a single-purpose ranking test with very little training. We have not checked general language skills. The CPU replay verifies saved scores. Testing a new model requires a GPU.</p></aside>
+        <div class="links"><a href="https://github.com/mrdavey/halo/tree/halo-showcase-pages/verify">Verify the scores on GitHub ↗</a>
+          <a href="https://github.com/mrdavey/halo/blob/halo-showcase-pages/verify/muse/train.yaml">Training recipe ↗</a>
+          <a href="../qwen/">Read the Qwen study ↗</a></div></div>
+    </section>
+    <section id="platforms" class="wrap">
+      <h2>Platforms used</h2>
+      <p class="tldr"><b>TL;DR</b> One Modal B300 ran Halo 1.3.1 training and the paired comparisons. The training log covered 305 seconds, including 25.81 seconds in the trainer. Hugging Face hosts <a href="https://huggingface.co/meta-models/Muse-Glimmer-30B/tree/1297fd7dfeac4598948a5d15886968435c81c2b7">Meta’s Muse Glimmer 30B</a>, our adapter, data and this static Space. GitHub hosts the code. Codex assisted with implementation and analysis.</p>
+      <p>Our CPU pipeline used <a href="https://archive.stsci.edu/missions-and-data/tess">NASA TESS SPOC light curves</a> from MAST with labels and orbits adapted from Martinho et al., <a href="https://doi.org/10.5281/zenodo.15466293">ExoMiner++ v1.0.0</a>, CC BY 4.0. The companion Qwen study used the same evaluation stars.</p>
+      <aside class="meaning"><h3>What this means</h3><p>The interactive grid runs locally using saved scores. It needs no signed-in account or live model server.</p></aside>
+    </section>
+  </main>
+  <footer class="wrap"><span>Team lead: @mrdavey</span><a href="#top">Back to top ↑</a></footer>
+  <script id="rankings" type="application/json">{"numbers":{"base":{"planets":[0.5,1.125,1.0,0.375,0.75,0.625,0.75,1.25,0.875,1.25,0.875,0.75,0.75,0.75,0.5,0.625,1.0,0.0,1.0,1.5,1.0,0.75,1.625,0.625,0.5,0.875,0.75,0.5,0.25,0.5,0.375,0.75],"binaries":[0.5,0.125,0.375,0.0,1.25,0.5,0.75,1.25,1.0,1.25,1.5,0.75,0.375,1.0,0.25,0.875,0.375,0.25,1.125,0.5,0.75,0.875,0.375,0.625,1.25,1.375,0.75,0.625,0.5,1.0,0.125,1.125]},"trained":{"planets":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"binaries":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]}},"charts":{"base":{"planets":[-1.0,-0.75,-0.875,-0.875,-1.0,-0.75,-1.0,-0.875,-0.75,-0.75,-0.75,-0.75,-0.875,-0.625,-0.875,-1.0,-0.75,-0.75,-0.625,-1.0,-0.75,-1.0,-1.0,-0.625,-1.0,-0.75,-0.875,-0.75,-0.625,-1.0,-0.75,-0.75],"binaries":[-1.0,-0.625,-1.0,-0.625,-1.0,-1.0,-1.0,-0.625,-1.0,-0.75,-0.875,-1.0,-0.75,-1.0,-0.75,-0.75,-0.5,-0.75,-0.875,-0.75,-1.0,-0.875,-0.75,-1.0,-0.75,-0.75,-1.0,-1.0,-0.75,-0.875,-0.875,-0.875]},"trained":{"planets":[-1.0,-0.875,-0.75,-0.875,-1.125,-1.0,-1.0,-0.75,-1.125,-1.125,-1.0,-1.0,-1.0,-1.0,-1.25,-1.25,-1.125,-1.25,-1.125,-0.875,-1.0,-1.375,-1.0,-0.875,-1.25,-0.875,-1.0,-1.0,-1.0,-0.875,-1.0,-1.25],"binaries":[-1.25,-1.125,-1.375,-1.0,-1.25,-1.125,-1.25,-1.25,-1.25,-1.25,-1.375,-1.375,-1.0,-1.0,-1.125,-1.0,-1.0,-1.25,-1.375,-1.0,-1.375,-1.25,-1.0,-1.0,-1.0,-1.125,-1.25,-1.25,-1.375,-1.25,-1.125,-1.25]}}}</script>
+</body>
+</html>

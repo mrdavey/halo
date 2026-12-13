@@ -1,706 +1,104 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#081923" />
-    <title>Halo Search · TESS transit vetting results for the Halo Competition</title>
-    <link rel="stylesheet" href="results.css?v=bc25e9046d" />
-    <script defer src="assets/three.min.js"></script>
-    <script defer src="results.js?v=950de8b416"></script>
-  </head>
-  <body>
-    <a class="skip" href="#overview">Skip to results</a>
-    <header class="topbar">
-      <div class="wrap">
-        <a class="brand" href="#overview"
-          ><i class="brand-icon" aria-hidden="true"></i>Halo Search</a
-        >
-        <nav aria-label="On this page">
-          <a href="#review">Results</a
-          ><a href="#tic-288228837">Candidate study</a
-          ><a href="#platforms">Platforms used</a><a href="#reproduce">Methods</a>
-        </nav>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081923">
+  <title>Halo Search · Reading the dips in starlight</title>
+  <meta name="description" content="Two Halo experiments with Qwen and Muse on NASA TESS light curves, plus a field guide for observing TIC 288228837.">
+  <link rel="stylesheet" href="overview.css?v=515d88daea">
+  <script>
+    // Preserve bookmarks to the original single-report site.
+    const oldSections = ["review","review-picker","queue-map","queue-stage","blind-test","ranking","review-budget","tic-288228837","forecast-story","story-stage","source-stage","where-next","platforms","reproduce","weaker","models","orbit-stage"];
+    function openReportSection() {
+      if (location.hash === "#models") location.replace("qwen/comparison.html");
+      else if (oldSections.includes(location.hash.slice(1))) location.replace("qwen/" + location.hash);
+    }
+    window.addEventListener("hashchange", openReportSection);
+    openReportSection();
+  </script>
+</head>
+<body>
+  <header><div class="wrap">
+    <a class="brand" href="./"><i aria-hidden="true"></i>Halo Search</a>
+    <nav aria-label="Reports and code">
+      <a href="qwen/">Qwen</a><a href="muse/">Muse</a><a href="https://github.com/mrdavey/halo/tree/halo-showcase-pages/verify">GitHub ↗</a>
+    </nav>
+  </div></header>
+  <main>
+    <div class="wrap">
+      <section class="intro" aria-labelledby="title">
+        <div>
+          <p class="label">White Circle Halo Competition · Post-training</p>
+          <h1 id="title">Reading the dips<br>in <em>starlight.</em></h1>
+          <p>When a star dims, a planet may be crossing it. Two stars eclipsing each other can look much the same. We used Halo to test how well two models could tell them apart in NASA’s TESS observations.</p>
+        </div>
+        <div class="sky" aria-hidden="true">
+          <svg viewBox="0 0 460 300" fill="none">
+            <defs>
+              <radialGradient id="sun" cx=".38" cy=".38" r=".64">
+                <stop stop-color="#fff3bf"/><stop offset=".68" stop-color="#ffc277"/><stop offset=".94" stop-color="#ee7643"/><stop offset="1" stop-color="#b63d26"/>
+              </radialGradient>
+              <radialGradient id="glow">
+                <stop offset=".33" stop-color="#f68942" stop-opacity=".39"/><stop offset="1" stop-color="#f68942" stop-opacity="0"/>
+              </radialGradient>
+              <filter id="surface" x="0%" y="0%" width="100%" height="100%">
+                <feTurbulence type="fractalNoise" baseFrequency=".28" numOctaves="4" seed="11" result="texture"/>
+                <feColorMatrix in="texture" type="saturate" values="0" result="grey"/>
+                <feComposite in="grey" in2="SourceGraphic" operator="in" result="grain"/>
+                <feBlend in="grain" in2="SourceGraphic" mode="overlay"/>
+              </filter>
+            </defs>
+            <circle cx="229" cy="131" r="157" fill="url(#glow)"/>
+            <ellipse cx="230" cy="133" rx="202" ry="49" transform="rotate(-16 230 133)" stroke="#89c7b7" stroke-opacity=".48"/>
+            <circle cx="229" cy="131" r="88" fill="url(#sun)" filter="url(#surface)"/>
+            <path d="M 36 189 A 202 49 -16 0 0 424 77" stroke="#fff2cf" stroke-opacity=".55"/>
+            <circle cx="265" cy="172" r="23" fill="#10232b" stroke="#f6b577" stroke-width="1.5"/>
+            <path d="M30 250H430" stroke="#80afa7" stroke-dasharray="2 6"/>
+            <path d="M30 250H139C155 250 156 277 175 278H285C305 277 305 250 321 250H430" stroke="#99dec7" stroke-width="2.5"/>
+            <path d="M265 196V278" stroke="#ffd097" stroke-dasharray="3 5"/>
+            <circle cx="265" cy="278" r="5" fill="#ffcb88"/>
+          </svg>
+        </div>
+      </section>
+      <section id="reports" aria-label="Read the two studies">
+        <a class="report" href="qwen/">
+          <span class="label">01 · Qwen3.5-4B</span>
+          <h2>82 fewer false alarms</h2>
+          <p>Training on transit charts cut the number of binaries sent for follow-up from 154 to 72. Both versions kept 31 of 33 known planets.</p>
+          <span class="read">Read the Qwen report <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="report muse" href="muse/">
+          <span class="label">02 · Meta Muse Glimmer 30B</span>
+          <h2>From numbers to charts</h2>
+          <p>After four updates on text alone, Muse ranked planets better on charts. On numerical prompts it gave every star the same score.</p>
+          <span class="read">Read the Muse report <span aria-hidden="true">→</span></span>
+        </a>
+      </section>
+      <section class="brief" aria-labelledby="brief">
+        <h2 id="brief">What this means</h2>
+        <div>
+          <p><b>TL;DR</b> Both models improved on charts. Logistic regression still found as many or more known planets for the same review time.</p>
+          <p>Qwen learned from images. Muse trained on numerical summaries. Both used the same 64 test stars, but the training sets and budgets differed. Each report compares a model with its own starting point.</p>
+          <a href="qwen/comparison.html">Compare all six numerical fine-tunes →</a>
+        </div>
+      </section>
+    </div>
+    <section class="follow"><div class="wrap">
+      <div>
+        <p class="label">Independent telescope follow-up</p>
+        <h2>TIC 288228837</h2>
+        <p><b>TL;DR</b> In a separate investigation of an existing TESS alert, the sky around this star dimmed in all ten predicted windows two years later.</p>
+        <h3>What this means</h3>
+        <p>The signal repeats. We still need observations that separate two nearby sources to learn which one dimmed and whether a planet caused it.</p>
       </div>
-    </header>
-    <main>
-      <section id="overview" class="hero">
-        <div class="sky" aria-hidden="true"></div>
-        <div class="wrap">
-          <div class="hero-grid">
-            <div class="intro">
-              <p class="kicker">
-                Halo Competition <i></i> Hugging Face post-training + Modal
-              </p>
-              <h1>82 fewer<br /><em>false alarms.</em></h1>
-              <p class="tldr">
-                <b>TL;DR</b> We fine-tuned Qwen3.5-4B with Halo on one Modal H100.
-                On 197 weaker TESS signals, the trained model sent 72 eclipsing
-                binaries for follow-up, down from 154 with base Qwen. Both kept
-                31 of 33 known planets. At a fixed review budget, no model-assisted
-                queue beat the numerical reviewer.
-              </p>
-              <a class="action" href="#review"
-                >Explore the results <span aria-hidden="true">↓</span></a
-              >
-            </div>
-            <figure class="orbit">
-              <figcaption>
-                <span class="lit"></span> Transit simulator
-                <small>Illustration · sizes exaggerated</small>
-              </figcaption>
-              <div class="orbit-stage" id="orbit-stage">
-                <div class="stellar-fallback"><i></i><b></b></div>
-              </div>
-              <div class="trace">
-                <span>Starlight received</span
-                ><canvas
-                  id="lightcurve"
-                  aria-label="Illustrated light curve during a crossing"
-                ></canvas>
-              </div>
-              <div class="sim-controls" hidden>
-                <label
-                  >Crossing
-                  <input
-                    type="range"
-                    min="0"
-                    max="1000"
-                    value="430"
-                    id="phase"
-                    aria-label="Position during crossing" /></label
-                ><button type="button" id="play">Play crossing</button>
-              </div>
-              <p class="orbit-note" hidden>
-                Slide the planet across the star to see how its light changes.
-              </p>
-            </figure>
-          </div>
-          <aside class="meaning">
-            <h3>What does this mean?</h3>
-            <p>
-              Two stars eclipsing each other can mimic a planet passing in
-              front of its star. Each false alarm takes an astronomer’s time
-              to investigate. On this sample, training would have shortened
-              Qwen’s follow-up list from 185 stars to 103 while retaining
-              the same number of known planets. The two versions missed
-              different planets. This was a test on labelled signals, not a discovery.
-            </p>
-          </aside>
-          <nav class="story-map" aria-label="Read the evidence in order">
-            <a href="#review"><span>01 · Model results</span><strong>See what training changed</strong></a>
-            <a href="#tic-288228837"><span>02 · Telescope follow-up</span><strong>See what repeated in TESS</strong></a>
-            <a href="#reproduce"><span>03 · Reproducibility</span><strong>Check the method and next steps</strong></a>
-          </nav>
-        </div>
-      </section>
-      <section class="chapter" id="review">
-        <div class="wrap">
-          <header class="chapter-head">
-            <p class="kicker">01 · Model results</p>
-            <h2>Training cut Qwen’s follow-up queue</h2>
-          </header>
-          <p class="tldr">
-            <b>TL;DR</b> On 197 weaker signals, trained Qwen passed 82 fewer
-            eclipsing binaries than base Qwen. Both kept 31 of 33 planets,
-            though they missed different stars.
-          </p>
-          <div class="split">
-            <div>
-              <h3>Who gets a second look?</h3>
-              <p>
-                Each reviewer applied a cutoff chosen on earlier stars. A known
-                binary above that cutoff counts as a false alarm. Choose a
-                reviewer to see what would land in its queue.
-              </p>
-              <div
-                id="review-picker"
-                class="pills"
-                role="group"
-                aria-label="Choose a reviewer"
-                hidden
-              >
-                <button data-row="0" aria-pressed="false">Base Qwen</button
-                ><button data-row="1" aria-pressed="true">Trained Qwen</button
-                ><button data-row="2" aria-pressed="false">Numerical</button>
-              </div>
-            </div>
-            <div class="queue panel" hidden>
-              <strong id="queue-title">Halo-trained Qwen</strong>
-              <div>
-                <span>Planets kept</span><output id="kept">31 / 33</output
-                ><i class="track"><i id="planet-bar"></i></i>
-              </div>
-              <div>
-                <span>Binaries passed</span><output id="passed">72 / 164</output
-                ><i class="track"><i id="binary-bar"></i></i>
-              </div>
-            </div>
-          </div>
-          <figure class="evidence-viz" id="queue-map" hidden aria-labelledby="queue-map-label">
-            <figcaption>
-              <strong id="queue-map-label">One dot, one star</strong>
-              <span>The map follows the reviewer selected above.</span>
-            </figcaption>
-            <div class="viz-stage" id="queue-stage" aria-hidden="true">
-              <div class="viz-placeholder">Use the counts or the comparison table.</div>
-            </div>
-            <ul class="viz-legend" aria-label="Dot legend">
-              <li><i class="is-planet"></i> Known planet queued</li>
-              <li><i class="is-binary"></i> Eclipsing binary queued</li>
-              <li><i class="is-held"></i> Not queued</li>
-            </ul>
-          </figure>
-          <table id="weaker" data-planets="33" data-binaries="164">
-            <caption>
-              Weaker TESS signals · 197 stars
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Reviewer</th>
-                <th scope="col">Planets kept<br />of 33</th>
-                <th scope="col">Binaries passed<br />of 164</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">Base Qwen</th>
-                <td>31</td>
-                <td>154</td>
-              </tr>
-              <tr class="selected">
-                <th scope="row">Halo-trained Qwen</th>
-                <td>31</td>
-                <td>72</td>
-              </tr>
-              <tr>
-                <th scope="row">Logistic regression</th>
-                <td>32</td>
-                <td>40</td>
-              </tr>
-            </tbody>
-          </table>
-          <details>
-            <summary>How we counted a false alarm</summary>
-            <p>
-              The catalog supplies the planet and binary labels. We used the
-              original cutoffs and inference seed 43. The sample was selected
-              for evaluation, so its counts apply to these stars.
-            </p>
-          </details>
-          <aside class="meaning">
-            <h3>What does this mean?</h3>
-            <p>
-              On this sample, an astronomer using the numerical screen would
-              inspect 40 binaries alongside 32 planets. Switching to trained
-              Qwen would send 72 binaries and 31 planets. Keep the numerical
-              screen first. Qwen can supply a second opinion on a chart, but its
-              decision alone is a poor reason to discard a possible planet.
-            </p>
-          </aside>
-        </div>
-      </section>
-      <section class="chapter" id="blind-test">
-        <div class="wrap">
-          <header class="chapter-head">
-            <p class="kicker">01 · Separate test on 64 stars</p>
-            <h2>The numerical reviewer still led</h2>
-          </header>
-          <p class="tldr">
-            <b>TL;DR</b> Given one planet and one eclipsing binary from 64 stars
-            held out of training, base Qwen ranked the planet higher about 64%
-            of the time. After training, that rose to 93%. The numerical
-            reviewer reached 99% on the same stars.
-          </p>
-          <div class="split">
-            <div>
-              <h3>One planet, one binary</h3>
-              <p>
-                Pick one of each at random. ROC area measures how often the
-                reviewer gives the planet a higher score. A coin flip averages
-                0.5. Perfect ordering scores 1.
-              </p>
-              <p>
-                We trained one Halo LoRA adapter on 408 views of 102 stars. All
-                three evaluation seeds scored the same separate set of 32
-                planets and 32 binaries. The paired 95% bootstrap interval for
-                the gain over base Qwen was 0.165 to 0.418.
-              </p>
-            </div>
-            <div class="panel">
-              <table id="ranking">
-                <caption>
-                  Mean ROC area across three evaluation seeds
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Reviewer</th>
-                    <th scope="col">ROC area</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <th scope="row">Base Qwen</th>
-                    <td>0.6440</td>
-                  </tr>
-                  <tr class="selected">
-                    <th scope="row">Halo-trained Qwen</th>
-                    <td>0.9329</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Logistic regression</th>
-                    <td>0.9863</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Numerical + Qwen</th>
-                    <td>0.9761</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-          <aside class="meaning">
-            <h3>What does this mean?</h3>
-            <p>
-              When follow-up time is scarce, ranking helps decide which signals
-              to inspect first. The numerical reviewer uses 14 measurements,
-              including whether the dip repeats across visits or a second dip
-              appears elsewhere in the orbit. Adding Qwen lowered the numerical
-              score from 0.9863 to 0.9761. The <a href="#review-budget">fixed-budget
-              comparison</a> below also favors keeping the numerical ranking first.
-            </p>
-          </aside>
-        </div>
-      </section>
-      <section id="review-budget" class="chapter" aria-labelledby="review-budget-title">
-        <div class="wrap">
-          <header class="chapter-head">
-            <p class="kicker">Same follow-up budget · 197 archived signals</p>
-            <h2 id="review-budget-title">Which reviewer helps an astronomer?</h2>
-          </header>
-          <p class="tldr">
-            <b>TL;DR</b> Keep the numerical queue first. The trained Qwen
-            shortlist recovered a different known planet without increasing the total.
-          </p>
-          <div class="split">
-            <div>
-              <h3>Keep the first 15, test the last five</h3>
-              <p>
-                We kept the numerical reviewer’s first 15 targets, then let each
-                model pick the last five on the same set. Qwen added one planet the
-                numerical queue missed and displaced one it would have found.
-                No model-assisted queue beat the numerical screen.
-              </p>
-              <p>
-                When instead giving every method five extra reviews after the
-                first 20 numerical picks, continuing the numerical list, using
-                Qwen and averaging three models’ ranks each added three known
-                planets. The consensus found two different ones, not two extra
-                recoveries. These are retrospective tests, not new discoveries.
-              </p>
-            </div>
-            <div class="panel">
-              <table>
-                <caption>Known planets reached with 20 reviews</caption>
-                <thead><tr><th scope="col">Queue</th><th scope="col">Planets</th></tr></thead>
-                <tbody>
-                  <tr class="selected"><th scope="row">Numerical only</th><td>17</td></tr>
-                  <tr><th scope="row">Numerical + chart-trained Qwen</th><td>17</td></tr>
-                  <tr><th scope="row">Numerical + tuned Muse</th><td>15</td></tr>
-                  <tr><th scope="row">Numerical + tuned Inkling</th><td>14</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section
-        class="chapter"
-        id="tic-288228837"
-        aria-labelledby="candidate-heading"
-      >
-        <div class="wrap">
-          <header class="chapter-head">
-            <p class="kicker">02 · Telescope follow-up · TIC 288228837</p>
-            <h2 id="candidate-heading">Ten dips, two years later</h2>
-          </header>
-          <p class="tldr">
-            <b>TL;DR</b> We predicted ten times when an already flagged star
-            system should dim. TESS saw a dip at all ten. That strengthens the
-            alert’s timing evidence, but it does not identify which star dimmed
-            or validate a planet.
-          </p>
-          <figure class="evidence-viz" id="forecast-story" aria-labelledby="forecast-story-label">
-            <figcaption>
-              <strong id="forecast-story-label">What we knew, and when</strong>
-              <span>Sequence only; spacing is not a time scale.</span>
-            </figcaption>
-            <div class="viz-stage" id="story-stage" hidden aria-hidden="true">
-              <div class="viz-placeholder story-placeholder"><i></i><i></i><i></i></div>
-            </div>
-            <div class="pills story-steps" id="forecast-steps" role="group" aria-label="Follow the forecast" hidden>
-              <button type="button" aria-pressed="true">1. Fit early dips</button>
-              <button type="button" aria-pressed="false">2. Save prediction</button>
-              <button type="button" aria-pressed="false">3. Check later data</button>
-            </div>
-            <ol class="story-evidence">
-              <li><strong>Fit early dips.</strong> TESS-SPOC had already flagged a
-                2.6581273-day signal in sector 57. We selected the bright star as
-                the likely source and fitted nine early dips with Transit Least Squares.</li>
-              <li><strong>Save the prediction.</strong> We recorded the 2.65842030-day
-                forecast before opening sector 84. The later data did not set those times.</li>
-              <li><strong>Check later data.</strong> All ten covered windows dimmed in
-                two reductions of the same exposures. The original alert, Transit
-                Least Squares and Box Least Squares all passed. This was not a Qwen test.</li>
-            </ol>
-          </figure>
-          <div class="event-panel" hidden>
-            <div class="event-heading">
-              <h3>Explore the ten dips</h3>
-              <span>Measured depth · parts per million</span>
-            </div>
-            <div
-              class="events"
-              role="group"
-              aria-label="Choose one of ten observed dips"
-            >
-              <button
-                type="button"
-                aria-label="Dip 1"
-                aria-pressed="true"
-                data-time="3584.886149"
-                data-depth="5780.9628"
-                data-sap="5895.5878"
-                style="--height: 72.3%"
-              >
-                <span></span><b>1</b></button
-              ><button
-                type="button"
-                aria-label="Dip 2"
-                aria-pressed="false"
-                data-time="3587.544570"
-                data-depth="5343.0526"
-                data-sap="5364.287"
-                style="--height: 66.8%"
-              >
-                <span></span><b>2</b></button
-              ><button
-                type="button"
-                aria-label="Dip 3"
-                aria-pressed="false"
-                data-time="3590.202990"
-                data-depth="5806.0635"
-                data-sap="5885.593"
-                style="--height: 72.6%"
-              >
-                <span></span><b>3</b></button
-              ><button
-                type="button"
-                aria-label="Dip 4"
-                aria-pressed="false"
-                data-time="3592.861410"
-                data-depth="6343.7264"
-                data-sap="6322.3301"
-                style="--height: 79.3%"
-              >
-                <span></span><b>4</b></button
-              ><button
-                type="button"
-                aria-label="Dip 5"
-                aria-pressed="false"
-                data-time="3595.519831"
-                data-depth="3886.6962"
-                data-sap="3946.7215"
-                style="--height: 48.6%"
-              >
-                <span></span><b>5</b></button
-              ><button
-                type="button"
-                aria-label="Dip 6"
-                aria-pressed="false"
-                data-time="3598.178251"
-                data-depth="4511.2865"
-                data-sap="4477.7237"
-                style="--height: 56.4%"
-              >
-                <span></span><b>6</b></button
-              ><button
-                type="button"
-                aria-label="Dip 7"
-                aria-pressed="false"
-                data-time="3600.836671"
-                data-depth="7106.5618"
-                data-sap="7142.3926"
-                style="--height: 88.8%"
-              >
-                <span></span><b>7</b></button
-              ><button
-                type="button"
-                aria-label="Dip 8"
-                aria-pressed="false"
-                data-time="3603.495092"
-                data-depth="3520.5355"
-                data-sap="3822.4177"
-                style="--height: 44%"
-              >
-                <span></span><b>8</b></button
-              ><button
-                type="button"
-                aria-label="Dip 9"
-                aria-pressed="false"
-                data-time="3606.153512"
-                data-depth="4188.6062"
-                data-sap="4121.4632"
-                style="--height: 52.4%"
-              >
-                <span></span><b>9</b></button
-              ><button
-                type="button"
-                aria-label="Dip 10"
-                aria-pressed="false"
-                data-time="3608.811932"
-                data-depth="4657.1099"
-                data-sap="4614.2073"
-                style="--height: 58.2%"
-              >
-                <span></span><b>10</b>
-              </button>
-            </div>
-            <p id="event-readout" aria-live="polite"></p>
-          </div>
-          <figure>
-            <img
-              src="tic-288228837.png"
-              width="1207"
-              height="1156"
-              loading="lazy"
-              alt="Ten individual sector 84 light curves. In each, the brightness falls below its local baseline near the predicted midpoint."
-            />
-            <figcaption>
-              Each panel shows one measured event in time order. The dashed line
-              marks the sector 57 prediction. Each dot averages up to 20 minutes
-              of TESS brightness. A local slope measured outside each dip sets
-              the baseline. All panels use the same scales. The deepest samples
-              tend to fall early. Moving the measurement window 12 minutes
-              earlier strengthened the signal; the dashed lines show the
-              original forecast.
-            </figcaption>
-          </figure>
-          <a class="textlink" href="tic-288228837.csv" download
-            >Download the ten predicted times and measured depths (CSV)</a
-          >
-          <p class="fine">
-            Times use BJD TDB minus 2,457,000. Depths use the original forecast
-            times.
-          </p>
-          <p><a class="textlink" href="tic-288228837-observer.html">Open the observer’s guide for TIC 288228837</a> · Finder charts, predicted UTC windows and observing notes.</p>
-          <h3>Which star dimmed?</h3>
-          <p>
-            TIC 288228837 remains a provisional candidate. Gaia’s 47 velocity
-            measurements make a close stellar companion orbiting the bright star
-            unlikely. An unresolved eclipsing pair remains possible. A faint
-            feature lies about one arcsecond northeast of the target in Gaia
-            images.
-          </p>
-          <div class="source-lab">
-            <div id="source-stage"><i class="source-fallback"></i></div>
-            <div>
-              <p class="kicker">Source separation · schematic</p>
-              <h3>Two sources in one aperture</h3>
-              <p id="resolution-description">
-                Blur can merge a bright star and its faint neighbor into one
-                spot.
-              </p>
-              <div
-                class="pills"
-                id="resolution"
-                role="group"
-                aria-label="Simulated telescope resolution"
-                hidden
-              >
-                <button aria-pressed="true">Blended view</button
-                ><button aria-pressed="false">Resolved view</button>
-              </div>
-            </div>
-          </div>
-          <p class="refs">
-            <a href="https://archive.stsci.edu/hlsp/tess-spoc"
-              >TESS-SPOC alerts ↗</a
-            >
-            <a href="https://archive.stsci.edu/hlsp/qlp"
-              >TESS Quick-Look Pipeline ↗</a
-            >
-          </p>
-          <aside class="meaning">
-            <h3>What does this mean?</h3>
-            <p>
-              An observer can use the clock to schedule a full 75-minute dip,
-              with an hour of baseline on either side. Resolve the two sources
-              and watch in two colors. A dip on the neighbor would identify
-              contamination. Similar depths in both colors on the bright star
-              would strengthen the planet interpretation. Spectra taken on
-              opposite sides of the orbit could then constrain the companion’s
-              mass.
-            </p>
-          </aside>
-        </div>
-      </section>
-      <section class="chapter" id="platforms">
-        <div class="wrap">
-          <header class="chapter-head">
-            <p class="kicker">Compute and data</p>
-            <h2>Platforms used</h2>
-          </header>
-          <p class="tldr">
-            <b>TL;DR</b> One Modal H100 trained the adapter. The original
-            training job cost $0.2491 and the three-seed comparison cost
-            $0.3866.
-          </p>
-          <div class="cost-grid">
-            <div>
-              <span>Halo training</span><strong>$0.2491</strong>
-              <p>Supervised fine-tuning on a Modal H100.</p>
-            </div>
-            <div>
-              <span>Blind comparison</span><strong>$0.3866</strong>
-              <p>
-                326 seconds including startup and shutdown. vLLM evaluated both
-                models on identical charts.
-              </p>
-            </div>
-            <div>
-              <span>Weaker-signal test</span><strong>$0.1333</strong>
-              <p>A separate evaluation on the 197-star sample.</p>
-            </div>
-          </div>
-          <p>
-            Hugging Face supplied the Qwen base model and the Datasets library.
-            The labels came from the ExoMiner++ catalog and the brightness
-            measurements from public TESS two-minute light curves.
-          </p>
-          <p class="refs">
-            <a href="https://huggingface.co/Qwen/Qwen3.5-4B">Base model ↗</a>
-            <a href="https://zenodo.org/records/15466293"
-              >ExoMiner++ catalog ↗</a
-            >
-          </p>
-          <aside class="meaning">
-            <h3>What does this mean?</h3>
-            <p>
-              These are the posted charges for individual jobs. A small
-              astronomy group can use them to budget a comparable model test.
-              Preparing the data, searching for orbits and obtaining telescope
-              follow-up require separate resources.
-            </p>
-          </aside>
-        </div>
-      </section>
-      <section class="chapter" id="reproduce">
-        <div class="wrap">
-          <header class="chapter-head">
-            <p class="kicker">03 · Methods and code</p>
-            <h2>Reproduce the scores</h2>
-          </header>
-          <p class="tldr">
-            <b>TL;DR</b> The evaluation uses fixed star lists, chart inputs and
-            scoring rules. The recorded outputs can be checked independently.
-          </p>
-          <p class="commands-context">
-            In the research checkout, use the pinned Python 3.12 environment to
-            rebuild the training export and check the recorded results.
-          </p>
-          <pre><code>python scripts/rebuild_training.py tess
-python scripts/stride_review_grade.py
-python scripts/stride_review_weak_grade.py verify</code></pre>
-          <p>
-            The 64-star test used identical anonymous charts for base and
-            trained reviewers, with inference seeds 43, 44 and 45. The
-            separate 197-star check used seed 43 only.
-          </p>
-          <aside class="meaning">
-            <h3>What does this mean?</h3>
-            <p>
-              An astronomer can check the published numbers first, then compare
-              a different reviewer on the same stars. For a new campaign,
-              reserve untouched stars and fix the number of follow-up slots
-              before grading. That measures whether the change actually puts
-              more planets within reach of the observing team.
-            </p>
-          </aside>
-        </div>
-      </section>
-      <section class="chapter" id="where-next" aria-labelledby="where-next-title">
-        <div class="wrap">
-          <header class="chapter-head">
-            <h2 id="where-next-title">Where to from here?</h2>
-          </header>
-          <p class="tldr">
-            <b>TL;DR</b> Keep the numerical reviewer first. The next useful
-            evidence is a resolved observation of the TESS alert and a fresh,
-            equal-budget test of whether any trained reviewer adds a recovery.
-          </p>
-          <div class="next-projects">
-            <article>
-              <h3>Catch TIC 288228837 in the act</h3>
-              <p>Use the best available orbital timing to plan a two-color
-                observation of a full dip. Choose a telescope that can separate
-                the bright target from the faint feature about one arcsecond
-                northeast. A dip localized to that neighbor would identify
-                contamination. A dip on the bright star would give observers a
-                reason to measure its wobble with precision spectroscopy.</p>
-              <a class="textlink" href="#tic-288228837">See the candidate evidence</a>
-            </article>
-            <article>
-              <h3>Plan a session from your observatory</h3>
-              <p>Use the <a href="tic-288228837-observer.html#calendar">observer’s calendar</a>
-                to select a primary transit visible from your site. Check twilight and altitude,
-                then use the finder charts to plan apertures and comparison stars.
-                Share calibrated measurements with enough detail for a second observer to compare nights.</p>
-              <a class="textlink" href="tic-288228837.csv" download>Get the ten-event CSV</a>
-            </article>
-            <article>
-              <h3>Teach the 4B model with more varied stars</h3>
-              <p>Add labeled examples of shallow planets and binaries that mimic
-                them. Keep every visit from a given star in one split. Compare the
-                new adapter with the current 4B adapter on untouched stars.
-                Count how many binaries each rejects while keeping the same known
-                planets. Record which planets each model misses.</p>
-            </article>
-            <article>
-              <h3>Test the second opinion on new stars</h3>
-              <p>The archived queue showed that models can surface different
-                signals, but not increase yield. Pre-register a fresh panel and
-                review budget before testing whether a second opinion would
-                help a survey on targets it hasn’t already seen.</p>
-              <a class="textlink" href="#review-budget">See the fixed-budget result</a>
-            </article>
-            <article>
-              <h3>Test whether Qwen helps find a new candidate</h3>
-              <p>In a separate Kepler search, none of 60 natural fields produced
-                a new candidate that cleared independent follow-up. That was
-                not a test of this Qwen reviewer. To test its value for discovery,
-                give the numerical reviewer and the numerical-plus-Qwen reviewer
-                the same proposed orbits on fresh stars. Allow two follow-up slots
-                per star. Save each predicted transit time before opening the next
-                telescope visit. For any repeat, check which star dimmed and whether
-                the signal was already reported. Publish the outcomes from both
-                queues, including failed predictions.</p>
-            </article>
-          </div>
-          <aside class="meaning">
-            <h3>What does this mean?</h3>
-            <p>A resolved observation could settle which star is responsible for
-              this signal. A fair model comparison could tell a survey team whether
-              adding Qwen puts an extra planet within reach of its existing
-              observing time. Either result would help decide where to point a telescope.</p>
-          </aside>
-        </div>
-      </section>
-    </main>
-    <footer>
-      <div class="wrap">
-        <span>Team lead: @mrdavey · <a href="https://dayze.ro/david">David’s website</a></span><a href="#overview">Back to top ↑</a>
+      <div class="follow-links">
+        <a href="qwen/#tic-288228837">See the ten events →</a>
+        <a href="qwen/tic-288228837-observer.html">Open the observer’s guide →</a>
+        <a href="https://github.com/mrdavey/halo/tree/halo-showcase-pages/verify">Check the evidence on GitHub ↗</a>
       </div>
-    </footer>
-  </body>
+    </div></section>
+  </main>
+  <footer class="wrap"><span>Team lead: @mrdavey</span><a href="https://github.com/mrdavey/halo/tree/halo-showcase-pages">Site source ↗</a></footer>
+</body>
 </html>
