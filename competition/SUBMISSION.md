@@ -1,4 +1,4 @@
-# A second opinion for TESS transit review
+# Qwen flags 53% fewer false alarms in TESS transit review
 
 ## Track
 
@@ -22,7 +22,9 @@ Mean ROC AUC rose from **0.6440 to 0.9329**. The paired 95% interval for the gai
 | 44 | 0.64404296875 | 0.9326171875 |
 | 45 | 0.64404296875 | 0.92919921875 |
 
-In a separate test on 197 stars the trained model passed 82 fewer binaries while retaining 31 of 33 known planets. The two versions missed different planets. With 20 review slots, Qwen and logistic regression each selected 17 planets.
+On 197 other stars, Qwen flagged **53% fewer eclipsing binaries** (154 to 72) while keeping 31 of 33 known planets in both runs. The review list shrank 44%, from 185 stars to 103. The two lists missed different planets.
+
+In a [separate follow-up study](https://mrdavey.github.io/halo/qwen/#tic-288228837), we used nine dips from an existing TESS alert near TIC 288228837 to forecast ten windows in a visit two years later. All ten showed a dip. We published [30 observing windows](https://mrdavey.github.io/halo/qwen/tic-288228837-observer.html) for identifying the source.
 
 ## How to reproduce
 
@@ -38,7 +40,7 @@ Halo 1.3.0 on one Modal H100 took 3.24 minutes for training at seed 42, batch 1,
 
 ## Limits
 
-Logistic regression led at 0.9863. Qwen requires event times and can miss planets. The accompanying TIC 288228837 study used a separate source-ranking and timing pipeline. It verified repeat dimming in an existing alert. The source remains unresolved.
+Logistic regression ranked highest at 0.9863. With 20 reviews, it and the Qwen-assisted list each kept 17 planets. Qwen needs supplied event times. The TIC forecast used a separate source model and timing fit. The source remains unresolved.
 
 ## Acknowledgment
 

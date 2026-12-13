@@ -1,11 +1,11 @@
 schema: 1
 track: ft-hf
 partner_tracks: [modal]
-title: A second opinion for TESS transit review
+title: Qwen flags 53% fewer false alarms in TESS transit review
 description: >-
-  We trained Qwen3.5-4B with Halo to rank known planets against eclipsing binaries
-  from two visits at supplied transit times. It learned to reject many more binaries
-  while a numerical classifier still led the ranking.
+  We fine-tuned Qwen3.5-4B with Halo to read TESS transit charts. Ranking AUC
+  rose from 0.6440 to 0.9329. On 197 other stars Qwen flagged 82 fewer binaries
+  for review while keeping the same number of known planets, 31 of 33.
 base_commit: "4a6c0a60420262c1da8de11b32277a0d1bc1581b"
 run:
   command: python competition/tess-review/train.py
