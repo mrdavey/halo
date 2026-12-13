@@ -1,0 +1,91 @@
+{
+  "numbers": {
+    "muse": {
+      "base": 0.533203125,
+      "trained": 0.5,
+      "delta": -0.033203125,
+      "interval": [
+        -0.15968017578125,
+        0.09765625
+      ]
+    }
+  },
+  "charts": {
+    "muse": {
+      "base": 0.5478515625,
+      "trained": 0.7607421875,
+      "delta": 0.212890625,
+      "interval": [
+        0.08104248046875001,
+        0.3486328125
+      ]
+    }
+  },
+  "fp32": {
+    "muse": {
+      "base": 0.529296875,
+      "trained": 0.4423828125,
+      "delta": -0.0869140625,
+      "interval": [
+        -0.2724609375,
+        0.099609375
+      ]
+    }
+  },
+  "reviews": {
+    "20": {
+      "logistic": {
+        "count": 17,
+        "added": [],
+        "lost": []
+      },
+      "base-muse": {
+        "count": 14,
+        "added": [],
+        "lost": [
+          "view-0030",
+          "view-0125",
+          "view-0190"
+        ]
+      },
+      "trained-muse": {
+        "count": 15,
+        "added": [
+          "view-0136"
+        ],
+        "lost": [
+          "view-0030",
+          "view-0125",
+          "view-0190"
+        ]
+      }
+    },
+    "25": {
+      "logistic": {
+        "count": 20,
+        "added": [],
+        "lost": []
+      },
+      "base-muse": {
+        "count": 17,
+        "added": [],
+        "lost": [
+          "view-0048",
+          "view-0117",
+          "view-0180"
+        ]
+      },
+      "trained-muse": {
+        "count": 18,
+        "added": [
+          "view-0136"
+        ],
+        "lost": [
+          "view-0048",
+          "view-0117",
+          "view-0180"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "global_step": 4,
+  "epoch": 0.09302325581395349,
+  "log_history": [
+    {
+      "entropy": 1.564643314906529,
+      "epoch": 0.023255813953488372,
+      "grad_norm": 112.0,
+      "learning_rate": 0.0001,
+      "loss": 2.7113840579986572,
+      "mean_token_accuracy": 0.7857142857142857,
+      "num_attended_tokens_seen": 578.0,
+      "num_unmasked_output_tokens_seen": 14,
+      "parallelism/dp_size": 1,
+      "step": 1
+    },
+    {
+      "entropy": 0.13007654462541854,
+      "epoch": 0.046511627906976744,
+      "grad_norm": 30.875,
+      "learning_rate": 8.535533905932738e-05,
+      "loss": 0.9114624857902527,
+      "mean_token_accuracy": 0.7857142857142857,
+      "num_attended_tokens_seen": 1152.0,
+      "num_unmasked_output_tokens_seen": 28,
+      "parallelism/dp_size": 1,
+      "step": 2
+    },
+    {
+      "entropy": 0.1622931616646903,
+      "epoch": 0.06976744186046512,
+      "grad_norm": 2.53125,
+      "learning_rate": 5e-05,
+      "loss": 0.1076948493719101,
+      "mean_token_accuracy": 0.9285714285714286,
+      "num_attended_tokens_seen": 1723.0,
+      "num_unmasked_output_tokens_seen": 42,
+      "parallelism/dp_size": 1,
+      "step": 3
+    },
+    {
+      "entropy": 0.10105344227382115,
+      "epoch": 0.09302325581395349,
+      "grad_norm": 0.66796875,
+      "learning_rate": 1.4644660940672627e-05,
+      "loss": 0.10444879531860352,
+      "mean_token_accuracy": 0.9285714285714286,
+      "num_attended_tokens_seen": 2297.0,
+      "num_unmasked_output_tokens_seen": 56,
+      "parallelism/dp_size": 1,
+      "step": 4
+    }
+  ],
+  "train_batch_size": 2,
+  "max_steps": 4,
+  "rows": 85,
+  "gpu": "B300",
+  "trainer_seconds": 25.81,
+  "log_start_utc": "2026-12-12T19:46:27Z",
+  "log_end_utc": "2026-12-12T19:51:32Z",
+  "archive": "1d80fe739c3364a3661c1587659d2984a5a52641f422c80bd5ef7b1d2df45246",
+  "config": "9ab85bc14cec0c1c26067ad9c44c13a6f38e139bac28608d468717527d4e20a3",
+  "adapter_config": "79cfeefbe165ca7da46f727ead60487d99b756ee9048638567258d87771f2683",
+  "adapter_bytes": 766881192,
+  "adapter_sha256": "7a0a8770a66073e2ee06f03156ee5d95fb4ef4ab0a67ff84df9e035a754a222a"
+}

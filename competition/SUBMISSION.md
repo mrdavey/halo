@@ -1,45 +1,45 @@
-# Submission
-
-<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
-update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
+# Can training on numbers help Muse read a transit chart?
 
 ## Track
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Track: `ft-meta`
+- Model: `meta-models/Muse-Glimmer-30B`
+- Best-use tracks: none
+- Team lead: @mrdavey
+- Public fork branch: `codex/muse-release` in `mrdavey/halo`
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+A survey may have numerical measurements for training and only images for review. We tested whether a small amount of numerical supervision could help Muse recognize planet transits in charts of other stars. Halo trained a rank-64 LoRA on one B300 for four updates at seed 42, batch two, maximum length 4096. The model saw eight row presentations from an 85-row file and no training images.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+Across 32 known planets and 32 eclipsing binaries, chart ROC AUC rose from **0.5479 to 0.7607**. The paired 95% bootstrap interval for the gain was +0.0810 to +0.3486. We ran one deterministic BF16 comparison at batch one. Each chart received the difference between the A and B answer logits.
+
+| Check | Base | Tuned |
+|---|---:|---:|
+| Chart ROC AUC | 0.5479 | 0.7607 |
+| Numerical ROC AUC | 0.5332 | 0.5000 |
+| Numerical FP32 head diagnostic | 0.5293 | 0.4424 |
+| Planets in 20 reviews, Muse picks the last five | 14 | 15 |
+| Planets in 25 reviews, Muse picks the last five | 17 | 18 |
 
 ## How to reproduce
 
-```bash
-# the one command from run.command in submission.yaml
+```sh
+python competition/muse-review/train.py
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+The Halo 1.3.1 job logged 305 seconds from start to completion, including 25.81 seconds in the trainer. [Reproduction commands](muse-review/README.md) · [Interactive writeup](https://huggingface.co/spaces/daveytea/halo-muse-tess)
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+[Meta Muse Glimmer](https://huggingface.co/meta-models/Muse-Glimmer-30B), [Halo](https://github.com/whitecircle/halo), [TESS SPOC](https://archive.stsci.edu/missions-and-data/tess), [ExoMiner++](https://doi.org/10.5281/zenodo.15466293) and our shared TESS chart pipeline. [Versions and credits](submission.yaml)
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+We selected this result after comparing several models. The intervals are unadjusted. Numerical prompts produced ties after training. On the separate 197-star check, logistic regression alone kept 17 planets in 20 reviews and 20 in 25. General skills remain untested.
 
 ## Acknowledgment
 
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
-
-- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->
+- Rules read and accepted by: @mrdavey, 2026-12-08

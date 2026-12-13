@@ -1,0 +1,88 @@
+"""Regression checks for model selection, score provenance and split isolation."""
+
+import json
+import re
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import yaml
+from build import check_split, read_json
+from comparison import area, read, report
+from inputs import HERE, HUB, MODEL, REVISION, numerical, panel, remote
+from score import answer_position
+from train import prepare
+
+
+class MuseTests(unittest.TestCase):
+    def test_replay_matches_measured_manifest_including_regression_and_native_ties(self):
+        rec = report()
+        self.assertEqual(rec, read("graded.json"))
+        run = yaml.safe_load((HERE.parent / "submission.yaml").read_text())
+        self.assertEqual(run["result"]["repeats"], 1)
+        for point, mode in zip(run["result"]["points"][:3], ("charts", "numbers", "fp32"), strict=True):
+            r = rec[mode]["muse"]
+            self.assertEqual((point["baseline"], point["value"]), (r["base"], r["trained"]))
+        for point, budget in zip(run["result"]["points"][3:], ("20", "25"), strict=True):
+            r = rec["reviews"][budget]
+            self.assertEqual(
+                (point["baseline"], point["value"]), (r["base-muse"]["count"], r["trained-muse"]["count"])
+            )
+        self.assertEqual(set(read("comparison.json")["numbers"]["muse"]["margins"]["trained"].values()), {0})
+        self.assertEqual(run["result"]["value"], rec["charts"]["muse"]["trained"])
+        self.assertEqual(run["extra"]["model"], MODEL)
+
+    def test_matrix_has_every_cell_in_archived_pair_order(self):
+        data = read("comparison.json")
+        html = (HERE / "showcase/index.html").read_text()
+        matrix = json.loads(re.search(r'<script id="rankings" type="application/json">(.*?)</script>', html)[1])
+        for mode in ("charts", "numbers"):
+            self.assertEqual(data[mode]["muse"]["base_revision"], REVISION)
+            for arm in ("base", "trained"):
+                margins = data[mode]["muse"]["margins"][arm]
+                for i, name in enumerate(("planets", "binaries")):
+                    self.assertEqual(matrix[mode][arm][name], [margins[p[i]] for p in data["pairs"]])
+
+    def test_transfer_does_not_allow_mixed_stars(self):
+        src = read_json(HERE / "sources.json")
+        check_split(src)
+        train = src["groups"]["train"][0][0]
+        test = src["groups"]["evaluation"][0][0]
+        src["stars"][test]["tic"] = src["stars"][train]["tic"]
+        with self.assertRaisesRegex(ValueError, "star"):
+            check_split(src)
+
+    def test_missing_cases_and_nonfinite_scores_are_not_ties(self):
+        for invalid in ({"p": 1}, {"p": float("nan"), "b": 2}):
+            with self.assertRaises(ValueError):
+                area({"p": "A", "b": "B"}, invalid)
+
+    def test_trim_the_answer_and_shared_suffix_before_inference(self):
+        class Letters:
+            @staticmethod
+            def decode(ids):
+                return chr(ids[0])
+
+        self.assertEqual(answer_position([8, 3, 65, 7], [8, 3, 66, 7], Letters()), (2, [65, 66]))
+        with self.assertRaises(ValueError):
+            answer_position([8, 3, 65, 7], [7, 3, 66, 7], Letters())
+        with self.assertRaises(ValueError):
+            answer_position([8, 66, 7], [8, 65, 7], Letters())
+
+    def test_untrusted_evaluation_and_training_inputs_cannot_replace_frozen_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "manifest.json").write_text("{}")
+            with self.assertRaisesRegex(ValueError, "manifest"):
+                panel(root)
+            (root / "train.jsonl").write_text("{}")
+            with self.assertRaisesRegex(ValueError, "Changed"):
+                prepare(root, root / "train.jsonl")
+            with self.assertRaisesRegex(ValueError, "Changed"):
+                numerical("numbers.jsonl", root / "train.jsonl")
+            self.assertFalse((root / "config.yaml").exists())
+
+    def test_public_snapshots_cannot_drift_with_head(self):
+        with patch.dict(HUB["dataset"], revision="main"), self.assertRaisesRegex(ValueError, "revision"):
+            remote("dataset", ["train.jsonl"])
