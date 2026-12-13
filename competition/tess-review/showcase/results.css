@@ -552,6 +552,7 @@ table#ranking {
   margin: 18px 0 6px;
 }
 .events button {
+  padding: 0 4px 21px;
   height: 104px;
   position: relative;
   border: 0;
@@ -830,6 +831,7 @@ footer {
   color: #eef4ed;
 }
 .evidence-viz figcaption {
+  color: inherit;
   display: grid;
   gap: 0.16rem;
 }
