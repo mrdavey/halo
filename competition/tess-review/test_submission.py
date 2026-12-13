@@ -12,10 +12,20 @@ from charts import PROMPT
 from hub import HUB, snapshot
 from score import check_fresh, main
 from stride_review_eval import MODEL, REVISION, SEEDS, digest, evaluate
-from verify import EVIDENCE, PANEL, TRANSFER, paired_scores, panel_metadata, read, review_budget
+from verify import EVIDENCE, PANEL, TRANSFER, paired_scores, panel_metadata, read, review_budget, verify_recheck
 
 
 class SubmissionTests(unittest.TestCase):
+    def test_new_measurements_cannot_be_substituted_for_historical_counts(self):
+        runs = read("recheck.json")
+        cutoffs = read("results.json")["cutoffs"]
+        scores, accepted = verify_recheck(runs, cutoffs)
+        self.assertEqual(round(scores["adapter"], 4), 0.9341)
+        self.assertEqual(accepted["adapter"], {"planet": 31, "binary": 71})
+        runs[-1]["accepted"]["adapter"]["binary"] = read("transfer.json")["all"]["accepted"]["trained"]["binary"]
+        with self.assertRaisesRegex(ValueError, "totals"):
+            verify_recheck(runs, cutoffs)
+
     def test_manifest_matches_every_archived_seed_and_training_recipe(self):
         manifest = yaml.safe_load((HERE.parent / "submission.yaml").read_bytes())
         recipe = yaml.safe_load((HERE / "train.yaml").read_bytes())

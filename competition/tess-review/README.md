@@ -27,6 +27,10 @@ One adapter trained at seed 42. Each inference seed used identical chart bytes a
 
 Thresholds used the 16th highest score among 17 calibration planets. The separate transfer sample used seed 43. Two planets passed only base Qwen and two passed only the adapter. We also tested an exploratory policy of keeping the first 15 numerical picks and offering the last five slots to Qwen. Both lists contained 17 planets out of 20. At 25 reviews both found 20. See the [two real examples](showcase/index.html#review-budget) and [transfer evidence](evidence/transfer.json). No discovery claim follows from these tests.
 
+## Independent execution check
+
+We requested an H100 for a fresh run. Modal assigned an H200. The same weights, prompts, image digests and paired scorer gave 0.6440 → 0.9341 for the three-seed mean. On transfer, both kept 31 planets. Binary acceptances fell from 154 to 71. The primary H100 measurements stand as originally recorded. See the [second run](evidence/recheck.json) for all four comparisons.
+
 ## Train on one H100
 
 Start in the stock `public.ecr.aws/whitecircle/halo:hopper-1.3.0` image on one H100. Install the same TileLang version used on Modal in the running container. Mount this checkout at `/workspace`, use that working directory and supply a writable scratch volume. The training command retrieves only the registered training and monitoring shards and verifies their hashes. It runs `python scripts/training/sft.py` with the [recipe](train.yaml), changing only input and output paths. The recorded 194.35 seconds measure the training subprocess excluding staging.

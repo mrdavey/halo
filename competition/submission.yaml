@@ -84,6 +84,7 @@ artifacts:
 - competition/tess-review/evidence/charges.json
 - competition/tess-review/evidence/comparison.json
 - competition/tess-review/evidence/graded.json
+- competition/tess-review/evidence/recheck.json
 agents:
 - {name: Codex, model: GPT-6}
 notes: >-
@@ -92,6 +93,7 @@ notes: >-
   Training time is the original Halo subprocess, excluding staging. The launcher restores the same
   shards and changes only paths. Use Qwen/Qwen3.5-4B or daveytea/halo-tess-qwen35-4b as MODEL.
   Run python competition/tess-review/compare.py for paired inference.
+  A separate H200 verification gave mean AUC 0.6440 to 0.9341 and passed 71 transfer binaries after training.
   Session logs include private research and are excluded. No trajectory-based award claimed.
 limitations: >-
   Logistic regression scored 0.9863. The independent test lost one planet at the fixed cutoffs.

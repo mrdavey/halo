@@ -1429,3 +1429,37 @@ select:focus-visible {
 .report-links {display:flex; gap:12px 26px; flex-wrap:wrap; align-items:baseline; border-top:1px solid var(--line);padding-top:16px; margin-top:28px}
 .report-links a {color:#17594c; font-weight:bold; display:inline-block;padding:9px 0}
 #reproduce code {overflow-wrap: anywhere}
+
+.plain {
+  display: block;
+  max-width: 64ch;
+  margin-top: .68em;
+  padding-inline-start: .9em;
+  border-inline-start: 2px solid currentColor;
+  font-size: .95rem;
+  line-height: 1.52;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.plain strong {
+  display: block;
+  font-size: .76rem;
+  letter-spacing: .04em;
+  margin-bottom: .18rem;
+}
+
+.case-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem 1rem;
+  padding: 1rem 0;
+  margin-top: 1.5rem;
+  color: #f6cb94;
+  border-block: 1px solid #47636a;
+  text-decoration: none;
+  line-height: 1.5;
+}
+.case-link span { color: #e5f3f0; flex: 1 1 26rem; }
+.case-link:hover span, .case-link:focus-visible span { text-decoration: underline; }

@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from statistics import mean
 
-from stride_review_eval import SEEDS, digest, margins, roc_area
+from stride_review_eval import MODEL, REVISION, SEEDS, digest, margins, roc_area
 
 EVIDENCE = Path(__file__).resolve().parent / "evidence"
 PANEL = "00268627b7881a663113c8662fa0fd577ed761b56dd58e5d4f19524c7584a635"
@@ -130,6 +130,37 @@ def check_interval(panel, predictions, expected):
     print("Paired 95% interval", interval)  # noqa: T201
 
 
+def verify_recheck(receipt, cutoffs):
+    """Grade the supplemental H200 results without changing the original H100 study."""
+    runtime, *runs = receipt
+    if runtime["adapter_sha256"] != read("training.json")["weights"] or runtime["device"] != "NVIDIA H200":
+        raise ValueError("Unexpected verification checkpoint or device")
+    expected = [("panel", s, PANEL) for s in SEEDS] + [("transfer", 43, TRANSFER)]
+    for (kind, seed, signature), result in zip(expected, runs, strict=True):
+        if (result["kind"], result["seed"], result["panel"], result["model"], result["revision"]) != (
+            kind,
+            seed,
+            signature,
+            MODEL,
+            REVISION,
+        ):
+            raise ValueError("Unexpected verification panel, model or seed")
+        panel = panel_metadata(EVIDENCE / ("panel.json" if kind == "panel" else "transfer-panel.json"), signature)
+        if len(result["answers"]) != 2 * len(panel["records"]):
+            raise ValueError("Missing verification predictions")
+        for arm in ("base", "adapter"):
+            answers = [r for r in result["answers"] if r["arm"] == arm]
+            values = margins(panel["records"], answers, arm)
+            threshold = cutoffs["trained" if arm == "adapter" else "base"]
+            planets, binaries = accepted(panel["labels"], values, threshold)
+            if roc_area(panel["labels"], values) != result["roc_area"][arm] or result["accepted"][arm] != {
+                "planet": len(planets),
+                "binary": len(binaries),
+            }:
+                raise ValueError("Recheck totals differ from the scored answers")
+    return {arm: mean(run["roc_area"][arm] for run in runs[:-1]) for arm in ("base", "adapter")}, runs[-1]["accepted"]
+
+
 def verify(adapter=None, interval=False):
     if adapter:
         check_adapter(adapter)
@@ -169,6 +200,7 @@ def verify(adapter=None, interval=False):
     if interval:
         check_interval(panel, predictions, results["differences"]["trained_minus_base"]["roc_area"]["interval"])
     verify_transfer(cutoffs, calibration)
+    print("Supplemental H200 mean and transfer", verify_recheck(read("recheck.json"), cutoffs))  # noqa: T201
 
 
 if __name__ == "__main__":

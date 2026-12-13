@@ -1,4 +1,10 @@
 {
-  "model": {"id": "daveytea/halo-tess-qwen35-4b", "revision": ""},
-  "dataset": {"id": "daveytea/halo-tess-review", "revision": ""}
+  "model": {
+    "id": "daveytea/halo-tess-qwen35-4b",
+    "revision": "65482d94d8e562910464a66ce41ee9fd14a59848"
+  },
+  "dataset": {
+    "id": "daveytea/halo-tess-review",
+    "revision": "5f70ab1b7432fc156d75d595dd03ebc762a9ed34"
+  }
 }
