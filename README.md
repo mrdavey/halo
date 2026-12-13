@@ -14,7 +14,7 @@ python3 -m unittest discover -s verify
 python3 -m http.server 8000
 ```
 
-Visit [localhost:8000](http://localhost:8000/) to browse the local copy. The [verification guide](verify/README.md) covers score files, training settings, uncertainty and the observation records. The reports run directly in the browser without accounts or model downloads.
+Visit [localhost:8000](http://localhost:8000/) to browse the local copy. The interactive Muse study displays the three repeated chart runs. The six-model appendix keeps the first exploratory check. The [verification guide](verify/README.md) covers score files, training settings, uncertainty and the observation records. The reports run directly in the browser without accounts or model downloads.
 
 GitHub Pages serves this branch from its root. Keep existing fragment and download links working when updating either report. Verify the published pages and the build commit after publication.
 

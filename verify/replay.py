@@ -47,6 +47,9 @@ def queue(data, keep):
 
 def results():
     primary = read("qwen/scores.json")
+    repeats = read("muse/repeats.json")
+    if set(repeats) != {"43", "44", "45"}:
+        raise ValueError("Expected all three chart evaluation seeds")
     m = read("muse/scores.json")
     panels = read("other-pilots.json")
     for mode, arms in m.items():
@@ -67,6 +70,10 @@ def results():
             for label in ("A", "B")
         }
     return {
+        "Muse chart mean AUC": {
+            arm: mean(auc(run[arm]) for run in repeats.values())
+            for arm in ("base", "trained")
+        },
         "Qwen mean AUC": {
             name: mean(auc(run[name]) for run in primary.values())
             for name in ("base", "trained", "logistic", "blend")
@@ -105,6 +112,9 @@ def intervals():
 
     primary = read("qwen/scores.json")
     diffs = {"qwen-chart": np.mean([delta(row) for row in primary.values()], axis=0)}
+    diffs["muse-release"] = np.mean(
+        [delta(row) for row in read("muse/repeats.json").values()], axis=0
+    )
     for mode, row in read("muse/scores.json").items():
         diffs["muse-" + mode] = delta(row)
     for mode, models in read("other-pilots.json").items():

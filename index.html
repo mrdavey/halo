@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#081923">
   <title>Halo Search · Reading the dips in starlight</title>
   <meta name="description" content="Two Halo experiments with Qwen and Muse on NASA TESS light curves, plus a field guide for observing TIC 288228837.">
-  <link rel="stylesheet" href="overview.css?v=515d88daea">
+  <link rel="stylesheet" href="overview.css?v=fa63001fcd">
   <script>
     // Preserve bookmarks to the original single-report site.
     const oldSections = ["review","review-picker","queue-map","queue-stage","blind-test","ranking","review-budget","tic-288228837","forecast-story","story-stage","source-stage","where-next","platforms","reproduce","weaker","models","orbit-stage"];
@@ -61,6 +61,18 @@
           </svg>
         </div>
       </section>
+      <a class="spotlight" href="qwen/#tic-288228837">
+        <div>
+          <span class="label">TIC 288228837 · Telescope follow-up</span>
+          <h2>Ten predictions, ten dips</h2>
+          <p>Two years after an alert from NASA’s TESS telescope, the field dimmed in every window we predicted. Our separate follow-up study points to where observers should look next.</p>
+          <span class="read">See what we verified <span aria-hidden="true">→</span></span>
+        </div>
+        <div class="dips">
+          <div aria-hidden="true"><i style="height:72.262%"></i><i style="height:66.788%"></i><i style="height:72.576%"></i><i style="height:79.297%"></i><i style="height:48.584%"></i><i style="height:56.391%"></i><i style="height:88.832%"></i><i style="height:44.007%"></i><i style="height:52.358%"></i><i style="height:58.214%"></i></div>
+          <span>Light lost in the ten windows · 0.35% to 0.71%</span>
+        </div>
+      </a>
       <section id="reports" aria-label="Read the two studies">
         <a class="report" href="qwen/">
           <span class="label">01 · Qwen3.5-4B</span>
@@ -78,7 +90,8 @@
       <section class="brief" aria-labelledby="brief">
         <h2 id="brief">What this means</h2>
         <div>
-          <p><b>TL;DR</b> Both models improved on charts. Logistic regression still found as many or more known planets for the same review time.</p>
+          <p><b>TL;DR</b> Both models improved on charts. Logistic regression still found as many or more known planets for the same review time.
+            <span class="plain"><strong>In plain English</strong> If an astronomer can check just 20 signals, a simple calculation still puts as many real planets on the list as either model, or more.</span></p>
           <p>Qwen learned from images. Muse trained on numerical summaries. Both used the same 64 test stars, but the training sets and budgets differed. Each report compares a model with its own starting point.</p>
           <a href="qwen/comparison.html">Compare all six numerical fine-tunes →</a>
         </div>
@@ -86,14 +99,15 @@
     </div>
     <section class="follow"><div class="wrap">
       <div>
-        <p class="label">Independent telescope follow-up</p>
-        <h2>TIC 288228837</h2>
-        <p><b>TL;DR</b> In a separate investigation of an existing TESS alert, the sky around this star dimmed in all ten predicted windows two years later.</p>
+        <p class="label">Our follow-up of a TESS alert</p>
+        <h2>Which star is dimming?</h2>
+        <p><b>TL;DR</b> We used nine dips near TIC 288228837 to predict ten more. We saved the times before checking the second TESS visit. All ten windows showed a dip.
+            <span class="plain"><strong>In plain English</strong> The light faded on schedule two years later. That tells us when to point a telescope, even though we don’t yet know what blocked the light.</span></p>
         <h3>What this means</h3>
-        <p>The signal repeats. We still need observations that separate two nearby sources to learn which one dimmed and whether a planet caused it.</p>
+        <p>Our follow-up narrowed the next test to two positions less than one arcsecond apart. We propose this target for planet follow-up. A hidden pair of eclipsing stars could still explain the dips.</p>
       </div>
       <div class="follow-links">
-        <a href="qwen/#tic-288228837">See the ten events →</a>
+        <a href="qwen/#forecast-story">See the ten events →</a>
         <a href="qwen/tic-288228837-observer.html">Open the observer’s guide →</a>
         <a href="https://github.com/mrdavey/halo/tree/halo-showcase-pages/verify">Check the evidence on GitHub ↗</a>
       </div>

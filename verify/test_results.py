@@ -69,6 +69,7 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(auc([1, 0] * 32), 1)
         self.assertEqual(auc([0, 0] * 32), 0.5)
         d = results()
+        self.assertEqual(round(d["Muse chart mean AUC"]["trained"], 4), 0.7573)
         self.assertEqual(round(d["Qwen mean AUC"]["trained"], 4), 0.9329)
         self.assertEqual(
             round(d["four-update pilots"]["charts"]["muse"]["trained"], 4), 0.7607
@@ -93,6 +94,13 @@ class ReportTests(unittest.TestCase):
         with (q / "tic-288228837.csv").open() as source:
             dips = list(csv.DictReader(source))
         self.assertEqual(len(dips), 10)
+        # The overview chart uses fixed forecast windows, not the later joint timing fit.
+        bars = re.findall(
+            r'<i style="height:([0-9.]+)%"></i>', (ROOT / "index.html").read_text()
+        )
+        self.assertEqual(
+            bars, [f"{float(row['DET_depth_ppm']) / 80:.3f}" for row in dips]
+        )
         self.assertTrue(
             all(
                 min(float(x["DET_depth_ppm"]), float(x["SAP_depth_ppm"])) > 0

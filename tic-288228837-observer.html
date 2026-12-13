@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TIC 288228837 · Observer’s guide · Halo Search</title>
-<link rel="stylesheet" href="results.css?v=ba84f6014d"><link rel="stylesheet" href="observer.css">
+<link rel="stylesheet" href="qwen/results.css?v=cadc66c510"><link rel="stylesheet" href="observer.css">
 </head><body class="observer">
 <a class="skip" href="#guide">Skip to guide</a>
 <header class="topbar"><div class="wrap"><a class="brand" href="index.html"><i class="brand-icon" aria-hidden="true"></i>Halo Search</a><nav aria-label="Observer’s guide"><a href="#finder">Finder chart</a><a href="#calendar">UTC calendar</a><a href="#observe">Observing plan</a></nav></div></header>
@@ -12,14 +12,16 @@
 <p>Which star loses light every 2.658 days? TESS recovered ten predicted dips from this previously flagged system. Resolving the bright star and a faint feature less than one arcsecond away during a dip would help identify the source.</p>
 <p class="identity">RA 23h 45m 34.74s · Dec +31° 34′ 55.27″ · Gaia G 12.82</p></div></header>
 <section class="chapter" id="finder"><div class="wrap"><h2>Find the field</h2>
-          <p class="tldr"><b>TL;DR</b> Point at the bright target and check the faint feature 0.992″ to its northeast.</p>
+          <p class="tldr"><b>TL;DR</b> Point at the bright target and check the faint feature 0.992″ to its northeast.
+            <span class="plain"><strong>In plain English</strong> There are two places to watch, so close together that TESS blends their light. The fainter spot could be another star or an image artefact.</span></p>
 <p>Center on RA 356.394745°, Dec +31.582020°. The bright target is Gaia 2868623092384772608, also 2MASS J23453472+3134554. Verify the field orientation on your detector. North is up and east is left in both charts.</p>
 <div class="chart-pair"><figure><a href="tic-288228837-field.png"><img src="tic-288228837-field.png" alt="80-arcsecond field centered on the target. Neighbor A lies northwest and B nearly due west."></a><figcaption><strong>Acquisition field.</strong> Dots mark Pan-STARRS1 DR2 mean-catalog entries detected at least twice within 40″. A is 12.47″ away and B is 20.69″ away. The dotted box marks the 3″ detail field. Marker sizes are symbolic.</figcaption></figure>
 <figure><a href="tic-288228837-detail.png"><img src="tic-288228837-detail.png" alt="The candidate contaminant lies left and above the target, 0.864 arcseconds east and 0.487 arcseconds north."></a><figcaption><strong>Close-up.</strong> The diamond marks extra light in reconstructed Gaia images at separation 0.992″, position angle 60.6° east of north. Its identity is uncertain. None of the 80 Gaia images sampled a predicted primary dip.</figcaption></figure></div>
 <p class="fine">These are catalog and image-offset plots. If your images blend the two positions, report the aperture and image quality so others can interpret the combined measurement.</p><aside class="meaning"><h3>What this means</h3><p>A measurement that blends the two positions can repeat the signal while leaving its source uncertain.</p></aside>
         </div></section>
 <section class="chapter" id="calendar"><div class="wrap"><h2>When to observe</h2>
-          <p class="tldr"><b>TL;DR</b> Choose a predicted primary dip and check that the full window is visible at your observatory.</p>
+          <p class="tldr"><b>TL;DR</b> Choose a predicted primary dip and check that the full window is visible at your observatory.
+            <span class="plain"><strong>In plain English</strong> Pick a night when you can see the field before the dip begins and after the light returns. Both sides help establish its usual brightness.</span></p>
 <p>Planning snapshot for December 11, 2026. The next six primary dips are below. All dates and times are <strong>UTC at Earth’s center</strong>. Check target altitude, twilight and weather for your observatory before selecting a night.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Next six primary dips and suggested coverage, in UTC"><table><caption>Primary midpoints and suggested session times · UTC</caption><thead><tr><th scope="col">Cycle</th><th scope="col">Midpoint</th><th scope="col">1σ timing</th><th scope="col">Start by</th><th scope="col">End after</th></tr></thead><tbody>
 <!-- primary-calendar -->
@@ -38,7 +40,8 @@
 <aside class="meaning"><h3>What this means</h3><p>The clock predicts when to watch. Local visibility and baseline coverage determine which nights can give a useful result.</p></aside>
         </div></section>
 <section class="chapter" id="observe"><div class="wrap"><h2>What to look for</h2>
-          <p class="tldr"><b>TL;DR</b> Record both positions through two filters before, during and after a dip.</p>
+          <p class="tldr"><b>TL;DR</b> Record both positions through two filters before, during and after a dip.
+            <span class="plain"><strong>In plain English</strong> Take pictures in two colours. An eclipse between stars of different colours may look deeper through one filter than the other.</span></p>
 <ol class="guide-steps"><li><strong>Measure the two locations separately.</strong> Observe through two well-characterized filters, preferably simultaneously. Take baseline images before and after the full dip. Include comparison stars and record the seeing, aperture or PSF fit, cadence and exposure time. The registered TESS window showed about a 0.8% decrease in the blended light.</li>
 <li><strong>Locate the disappearing light.</strong> Compare the in-dip and out-of-dip images and the two light curves. A dip localized on the northeastern feature would identify contamination of the bright target. A dip on the bright star with similar depths in both filters would strengthen the planet interpretation. An unresolved eclipsing binary could still mimic it.</li>
 <li><strong>Record what a non-detection rules out.</strong> Report gaps and depth uncertainties in each filter. Inject a dip comparable to the TESS signal into the measured series to check whether the setup could recover it. Incomplete coverage or an unresolved blend limits what a quiet night can establish.</li>
@@ -46,12 +49,13 @@
 <aside class="meaning"><h3>What this means</h3><p>A localized dip can guide the next observation. A missed dip is informative only when the data could have detected it.</p></aside>
         </div></section>
 <section class="chapter" id="evidence"><div class="wrap"><h2>Original observations</h2>
-          <p class="tldr"><b>TL;DR</b> The original forecast used sector 57. Sector 84 supplied the independent check.</p>
-<p>The <a href="qwen/#tic-288228837">results page</a> shows the sector 57 forecast tested on sector 84. The planning calendar above uses both visits. The two reductions of sector 84 share the same exposures.</p>
+          <p class="tldr"><b>TL;DR</b> The original forecast used sector 57. Sector 84 supplied the independent check.
+            <span class="plain"><strong>In plain English</strong> We made the prediction using the first visit and kept the second visit out of the calculation. That gave us a fair test of the timing.</span></p>
+<p>The <a href="qwen/index.html#tic-288228837">results page</a> shows the sector 57 forecast tested on sector 84. The planning calendar above uses both visits. The two reductions of sector 84 share the same exposures.</p>
 <ul><li><a href="tic-288228837.csv" download>Ten historical forecast times and measured depths (CSV)</a></li>
 <li><a href="https://stpubdata.s3.amazonaws.com/mast/hlsp/qlp/s0057/0000/0002/8822/8837/hlsp_qlp_tess_ffi_s0057-0000000288228837_tess_v01_llc.fits">TESS sector 57 light curve (QLP FITS)</a></li>
 <li><a href="https://stpubdata.s3.amazonaws.com/mast/hlsp/qlp/s0084/0000/0002/8822/8837/hlsp_qlp_tess_ffi_s0084-0000000288228837_tess_v01_llc.fits">TESS sector 84 light curve (QLP FITS)</a></li>
 <li><a href="https://catalogs.mast.stsci.edu/panstarrs/">Pan-STARRS1 catalog</a> · <a href="https://gea.esac.esa.int/archive/">Gaia archive</a> · <a href="https://exofop.ipac.caltech.edu/tess/target.php?id=288228837">TIC 288228837 on ExoFOP</a></li></ul><aside class="meaning"><h3>What this means</h3><p>The ten recorded events test the original forecast. Use the later joint fit for scheduling future observations.</p></aside>
         </div></section>
-</main><footer><div class="wrap"><a href="qwen/#tic-288228837">Back to the candidate study</a><a href="https://dayze.ro/david">David’s website</a></div></footer>
+</main><footer><div class="wrap"><a href="qwen/index.html#tic-288228837">Back to the candidate study</a><a href="https://dayze.ro/david">David’s website</a></div></footer>
 </body></html>
