@@ -63,6 +63,7 @@ builds_on:
 - Separate timing example with TESS QLP sectors 57 and 84, Gaia DR3 and Pan-STARRS1 (competition/tess-review/showcase/tic-288228837-observer.html)
 - Hugging Face Datasets, Transformers and PEFT, PyTorch, vLLM, Astropy, NumPy, SciPy, Pillow and Apache Arrow.
 - Three.js 0.160.1, DM Sans and Instrument Serif from Fontsource 5.3.1. Notices in showcase/assets.
+- Retrospective numerical pilots and chart transfer. Model IDs and immutable Hub revisions in competition/tess-review/evidence/comparison.json (OpenAI GPT-OSS 20B, Meta Muse Glimmer 30B, Gemma 4 26B A4B, Inkling 2 Mini, NVIDIA Nemotron 3.5 Lightning 30B A3B, Qwen3.5-4B). Halo 1.3.1.
 writeup: https://huggingface.co/spaces/daveytea/halo-search
 artifacts:
 - competition/tess-review/evidence/training.json
@@ -75,6 +76,8 @@ artifacts:
 - competition/tess-review/evidence/transfer-runtime.json
 - competition/tess-review/evidence/transfer-43.jsonl.gz
 - competition/tess-review/evidence/charges.json
+- competition/tess-review/evidence/comparison.json
+- competition/tess-review/evidence/graded.json
 agents:
 - {name: Codex, model: GPT-6}
 notes: >-
@@ -88,6 +91,7 @@ limitations: >-
   On a separate 197-star diagnostic at seed 43, both Qwen versions kept 31 of 33 planets,
   with different misses. Binary acceptances fell from 154 to 72 out of 164.
   The numerical model kept 32 and accepted 40. The supplied clocks preclude a discovery claim.
-  General capability retention has not been measured.
+  General capability retention has not been measured. The six-model comparison
+  reuses archived stars and is exploratory. Only the 102-update Qwen fit is nominated here.
 extra:
   model: "Qwen/Qwen3.5-4B"

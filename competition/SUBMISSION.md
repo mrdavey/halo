@@ -22,6 +22,8 @@ Mean ROC AUC rose from **0.6440 to 0.9329**. The paired 95% interval for the gai
 | 44 | 0.64404296875 | 0.9326171875 |
 | 45 | 0.64404296875 | 0.92919921875 |
 
+A [separate comparison](tess-review/README.md#six-model-comparison) checks whether training on numerical summaries transfers to charts. It uses different fits. In the observing example we verified repeat dimming at TIC 288228837. Its source remains unresolved.
+
 ## How to reproduce
 
 ```sh

@@ -23,3 +23,7 @@ Interactive writeup for the White Circle Halo Competition, Hugging Face post-tra
 [Two illustrative inputs](https://huggingface.co/datasets/daveytea/halo-tess-review/tree/main/transfer) use TESS SPOC data from MAST and labels and orbits adapted from Martinho et al., [ExoMiner++ v1.0.0](https://doi.org/10.5281/zenodo.15466293) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [observer’s guide](tic-288228837-observer.html) credits the separate QLP, Gaia and Pan-STARRS1 observations. The original forecast and the later joint scheduling fit have different roles.
 
 Original materials use Apache-2.0. Three.js 0.160.1 uses MIT. DM Sans and Instrument Serif from Fontsource 5.3.1 use the SIL Open Font License. Their notices accompany the assets. Third-party materials retain their terms.
+
+[Six-model comparison](index.html#models) · [TIC 288228837](index.html#tic-288228837) · [Plan an observation](index.html#where-next)
+
+The six numerical pilots used Halo 1.3.1. Four also scored charts. The 102-update Qwen result uses a different fit. [Scores and model revisions](https://github.com/mrdavey/halo/blob/codex/qwen4b-release/competition/tess-review/evidence/comparison.json) include the unsuccessful comparisons. The candidate study verified repeat dimming in ten forecast windows. Its source and planetary nature remain unresolved.

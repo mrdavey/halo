@@ -5,9 +5,28 @@
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const buttons = (group) => Array.from(group.querySelectorAll("button"));
   function select(group, button) {
-    for (const option of buttons(group))
-      option.setAttribute("aria-pressed", String(option === button));
+    for (const option of buttons(group)) option.setAttribute("aria-pressed", String(option === button));
   }
+
+  const choice = one("#window");
+  const windows = Array.from(choice.options);
+  const upcoming = windows.find((item) => Date.parse(item.dataset.start) > Date.now());
+  if (upcoming) choice.value = upcoming.value;
+  function showWindow() {
+    const { start, end } = choice.selectedOptions[0].dataset;
+    const fmt = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "UTC",
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    const interval = fmt.formatRange(new Date(start), new Date(end));
+    one("#window-times").textContent = "Observe " + interval + " UTC";
+  }
+  choice.addEventListener("change", showWindow);
+  showWindow();
+  choice.parentElement.hidden = false;
 
   const picker = one("#review-picker");
   const queue = one(".queue");
@@ -17,7 +36,9 @@
   let animateQueue = () => {};
   function readReview(button) {
     const row = reviewTable.tBodies[0].rows[Number(button.dataset.row)];
-    const [planet, binary] = Array.from(row.cells).slice(1).map((cell) => Number(cell.textContent));
+    const [planet, binary] = Array.from(row.cells)
+      .slice(1)
+      .map((cell) => Number(cell.textContent));
     return { label: row.cells[0].textContent, planet, binary };
   }
   function review(button) {
@@ -50,8 +71,7 @@
       Math.round(sap).toLocaleString("en-US") +
       " ppm (aperture flux).";
   }
-  for (const button of buttons(events))
-    button.onclick = () => showEvent(button);
+  for (const button of buttons(events)) button.onclick = () => showEvent(button);
   showEvent(buttons(events)[0]);
   one(".event-panel").hidden = false;
 
@@ -72,26 +92,15 @@
     if (d <= 1 - radius) return 1;
     const ang = Math.acos((d * d + radius * radius - 1) / (2 * d * radius));
     const other = Math.acos((d * d + 1 - radius * radius) / (2 * d));
-    const segment = Math.sqrt(
-      (-d + radius + 1) *
-        (d + radius - 1) *
-        (d - radius + 1) *
-        (d + radius + 1),
-    );
-    return (
-      (radius * radius * ang + other - segment / 2) /
-      (Math.PI * radius * radius)
-    );
+    const segment = Math.sqrt((-d + radius + 1) * (d + radius - 1) * (d - radius + 1) * (d + radius + 1));
+    return (radius * radius * ang + other - segment / 2) / (Math.PI * radius * radius);
   }
   function trace() {
     const canvas = one("#lightcurve"),
       w = Math.max(1, canvas.clientWidth),
       h = canvas.clientHeight;
     const scale = Math.min(devicePixelRatio || 1, 2);
-    if (
-      canvas.width !== Math.round(w * scale) ||
-      canvas.height !== Math.round(h * scale)
-    ) {
+    if (canvas.width !== Math.round(w * scale) || canvas.height !== Math.round(h * scale)) {
       canvas.width = Math.round(w * scale);
       canvas.height = Math.round(h * scale);
     }
@@ -153,8 +162,7 @@
         h = host.clientHeight;
       if (
         renderer.domElement.clientWidth !== w ||
-        renderer.domElement.width !==
-          Math.floor(w * renderer.getPixelRatio()) ||
+        renderer.domElement.width !== Math.floor(w * renderer.getPixelRatio()) ||
         renderer.domElement.height !== Math.floor(h * renderer.getPixelRatio())
       ) {
         renderer.setSize(w, h, false);
@@ -261,10 +269,7 @@
     }
     orbitHost.style.setProperty("--planet-x", 50 + (phase - 0.5) * 68 + "%");
     trace();
-    phaseInput.setAttribute(
-      "aria-valuetext",
-      Math.round(100 * phase) + " percent of crossing",
-    );
+    phaseInput.setAttribute("aria-valuetext", Math.round(100 * phase) + " percent of crossing");
   }
   function updateButton() {
     play.textContent = playing ? "Pause crossing" : "Play crossing";
@@ -281,8 +286,7 @@
   function schedule() {
     cancelAnimationFrame(frame);
     last = 0;
-    if (playing && inView && !document.hidden)
-      frame = requestAnimationFrame(animate);
+    if (playing && inView && !document.hidden) frame = requestAnimationFrame(animate);
   }
   phaseInput.oninput = () => {
     playing = false;
@@ -341,9 +345,7 @@
       ? "Sharper images can reveal which source loses light during the predicted dip."
       : "Blur can merge a bright star and its faint neighbor into one spot.";
     function step() {
-      resolution = reduce.matches
-        ? target
-        : resolution + (target - resolution) * 0.19;
+      resolution = reduce.matches ? target : resolution + (target - resolution) * 0.19;
       if (Math.abs(resolution - target) < 0.006) resolution = target;
       drawSource();
       if (resolution !== target) sourceFrame = requestAnimationFrame(step);
@@ -360,7 +362,8 @@
   const T = window.THREE;
   const palette = [0x537078, 0x8be4c6, 0xffc583];
   let currentQueue = readReview(buttons(picker)[1]);
-  let field = null, fieldVisible = false;
+  let field = null,
+    fieldVisible = false;
   function tween(draw, canAnimate) {
     let raf = 0;
     return (smooth = true) => {
@@ -373,8 +376,7 @@
       function tick(now) {
         const t = Math.min(1, (now - start) / 580);
         draw(1 - (1 - t) ** 3);
-        if (t < 1 && canAnimate() && !document.hidden && !reduce.matches)
-          raf = requestAnimationFrame(tick);
+        if (t < 1 && canAnimate() && !document.hidden && !reduce.matches) raf = requestAnimationFrame(tick);
         else if (t < 1) draw(1);
       }
       raf = requestAnimationFrame(tick);
@@ -400,24 +402,20 @@
         return;
       }
       const total = planetTotal + binaryTotal;
-      const dust = new T.InstancedMesh(
-        new T.SphereGeometry(0.055, 9, 7),
-        new T.MeshBasicMaterial(),
-        total,
-      );
+      const dust = new T.InstancedMesh(new T.SphereGeometry(0.055, 9, 7), new T.MeshBasicMaterial(), total);
       dust.frustumCulled = false;
       const orb = new T.Object3D();
       const colors = palette.map((c) => new T.Color(c));
       const from = Array.from({ length: total }, () => new T.Color());
       const shown = Array.from({ length: total }, () => new T.Color());
-      const category = (i) => i < planetTotal
-        ? (i < currentQueue.planet ? 1 : 0)
-        : (i - planetTotal < currentQueue.binary ? 2 : 0);
+      const category = (i) =>
+        i < planetTotal ? (i < currentQueue.planet ? 1 : 0) : i - planetTotal < currentQueue.binary ? 2 : 0;
       view.scene.add(dust);
       function draw(progress) {
         const unit = Math.min(1, (2.53 * queueHost.clientWidth) / Math.max(1, queueHost.clientHeight) / 5.2);
         for (let i = 0; i < total; i++) {
-          const col = i % 23, row = Math.floor(i / 23);
+          const col = i % 23,
+            row = Math.floor(i / 23);
           const kind = category(i);
           const lift = Math.sin(progress * Math.PI) * (kind ? 0.13 : 0.035);
           orb.position.set((col - 11) * 0.218 * unit, (4 - row) * 0.24 * unit + lift, kind ? 0.08 : 0);
@@ -450,7 +448,9 @@
   const steps = one("#forecast-steps");
   const storyHost = one("#story-stage");
   const notes = Array.from(story.querySelectorAll("ol li"));
-  let currentStep = 0, storyView = null, storyVisible = false;
+  let currentStep = 0,
+    storyView = null,
+    storyVisible = false;
   function goToStep(i, smooth = true) {
     currentStep = i;
     select(steps, buttons(steps)[i]);
@@ -480,10 +480,7 @@
     const marks = new T.Group();
     view.scene.add(marks);
     const line = new T.Line(
-      new T.BufferGeometry().setFromPoints([
-        new T.Vector3(x(0), 0, 0),
-        new T.Vector3(x(2), 0, 0),
-      ]),
+      new T.BufferGeometry().setFromPoints([new T.Vector3(x(0), 0, 0), new T.Vector3(x(2), 0, 0)]),
       new T.LineBasicMaterial({ color: 0x557078 }),
     );
     marks.add(line);
@@ -491,8 +488,10 @@
       const col = [0xb4e4d6, 0xffcb82, 0xa2e1ff][i];
       const symbol = new T.Group();
       const centre = new T.Mesh(new T.SphereGeometry(0.13, 18, 12), new T.MeshBasicMaterial({ color: col }));
-      const ring = new T.Mesh(new T.TorusGeometry(0.33, 0.018, 8, 48),
-        new T.MeshBasicMaterial({ color: col, transparent: true }));
+      const ring = new T.Mesh(
+        new T.TorusGeometry(0.33, 0.018, 8, 48),
+        new T.MeshBasicMaterial({ color: col, transparent: true }),
+      );
       ring.rotation.x = 0.28;
       centre.position.z = 0.04;
       symbol.add(ring, centre);
@@ -501,7 +500,7 @@
         const n = i === 0 ? 9 : 10;
         const dots = new T.Group();
         for (let j = 0; j < n; j++) {
-          const angle = j / n * Math.PI * 2;
+          const angle = (j / n) * Math.PI * 2;
           const dot = new T.Mesh(new T.SphereGeometry(0.022, 7, 5), centre.material);
           dot.position.set(Math.cos(angle) * 0.53, Math.sin(angle) * 0.53, -0.02);
           dots.add(dot);
@@ -515,10 +514,13 @@
     marker.material.opacity = 0.68;
     marker.position.set(x(currentStep), 0, -0.23);
     marks.add(marker);
-    let at = x(currentStep), from = at;
+    let at = x(currentStep),
+      from = at;
     function draw(progress) {
       at = from + (x(currentStep) - from) * progress;
-      marks.scale.setScalar(Math.min(1, (2.62 * storyHost.clientWidth) / Math.max(1, storyHost.clientHeight) / 4.7));
+      marks.scale.setScalar(
+        Math.min(1, (2.62 * storyHost.clientWidth) / Math.max(1, storyHost.clientHeight) / 4.7),
+      );
       marker.position.x = at;
       rings.forEach((ring, i) => {
         ring.material.opacity = i === currentStep ? 1 : 0.42;
@@ -540,16 +542,12 @@
   let skyFrame = 0;
   function depth() {
     skyFrame = 0;
-    sky.style.setProperty(
-      "--drift",
-      reduce.matches ? "0px" : Math.min(42, scrollY * 0.09) + "px",
-    );
+    sky.style.setProperty("--drift", reduce.matches ? "0px" : Math.min(42, scrollY * 0.09) + "px");
   }
   addEventListener(
     "scroll",
     () => {
-      if (!reduce.matches && !skyFrame && scrollY < innerHeight * 2)
-        skyFrame = requestAnimationFrame(depth);
+      if (!reduce.matches && !skyFrame && scrollY < innerHeight * 2) skyFrame = requestAnimationFrame(depth);
     },
     { passive: true },
   );

@@ -1,0 +1,250 @@
+{
+  "numbers": {
+    "gptoss": {
+      "base": 0.3544921875,
+      "trained": 0.533203125,
+      "delta": 0.1787109375,
+      "interval": [
+        -0.0546875,
+        0.4062622070312498
+      ]
+    },
+    "qwen-fresh": {
+      "base": 0.33544921875,
+      "trained": 0.4140625,
+      "delta": 0.07861328125,
+      "interval": [
+        -0.01416015625,
+        0.17333984375
+      ]
+    },
+    "nemotron": {
+      "base": 0.54150390625,
+      "trained": 0.5458984375,
+      "delta": 0.00439453125,
+      "interval": [
+        -0.1376953125,
+        0.14697265625
+      ]
+    },
+    "inkling": {
+      "base": 0.87060546875,
+      "trained": 0.8662109375,
+      "delta": -0.00439453125,
+      "interval": [
+        -0.0810546875,
+        0.08203125
+      ]
+    },
+    "muse": {
+      "base": 0.533203125,
+      "trained": 0.5,
+      "delta": -0.033203125,
+      "interval": [
+        -0.15968017578125,
+        0.09765625
+      ]
+    },
+    "gemma": {
+      "base": 0.84814453125,
+      "trained": 0.77490234375,
+      "delta": -0.0732421875,
+      "interval": [
+        -0.16749267578125,
+        0.01513671875
+      ]
+    }
+  },
+  "charts": {
+    "muse": {
+      "base": 0.5478515625,
+      "trained": 0.7607421875,
+      "delta": 0.212890625,
+      "interval": [
+        0.08104248046875001,
+        0.3486328125
+      ]
+    },
+    "gemma": {
+      "base": 0.69873046875,
+      "trained": 0.72900390625,
+      "delta": 0.0302734375,
+      "interval": [
+        -0.08106689453124999,
+        0.146484375
+      ]
+    },
+    "qwen-fresh": {
+      "base": 0.63427734375,
+      "trained": 0.634765625,
+      "delta": 0.00048828125,
+      "interval": [
+        -0.056640625,
+        0.0546875
+      ]
+    },
+    "inkling": {
+      "base": 0.75927734375,
+      "trained": 0.6689453125,
+      "delta": -0.09033203125,
+      "interval": [
+        -0.18408203125,
+        0.0068359375
+      ]
+    }
+  },
+  "fp32": {
+    "muse": {
+      "base": 0.529296875,
+      "trained": 0.4423828125,
+      "delta": -0.0869140625,
+      "interval": [
+        -0.2724609375,
+        0.099609375
+      ]
+    }
+  },
+  "reviews": {
+    "20": {
+      "logistic": {
+        "count": 17,
+        "added": [],
+        "lost": []
+      },
+      "qwen-chart": {
+        "count": 17,
+        "added": [
+          "view-0117"
+        ],
+        "lost": [
+          "view-0125"
+        ]
+      },
+      "base-qwen": {
+        "count": 16,
+        "added": [
+          "view-0108"
+        ],
+        "lost": [
+          "view-0125",
+          "view-0190"
+        ]
+      },
+      "base-muse": {
+        "count": 14,
+        "added": [],
+        "lost": [
+          "view-0030",
+          "view-0125",
+          "view-0190"
+        ]
+      },
+      "trained-muse": {
+        "count": 15,
+        "added": [
+          "view-0136"
+        ],
+        "lost": [
+          "view-0030",
+          "view-0125",
+          "view-0190"
+        ]
+      },
+      "base-inkling": {
+        "count": 15,
+        "added": [
+          "view-0180"
+        ],
+        "lost": [
+          "view-0030",
+          "view-0125",
+          "view-0190"
+        ]
+      },
+      "trained-inkling": {
+        "count": 14,
+        "added": [],
+        "lost": [
+          "view-0030",
+          "view-0125",
+          "view-0190"
+        ]
+      }
+    },
+    "25": {
+      "logistic": {
+        "count": 20,
+        "added": [],
+        "lost": []
+      },
+      "qwen-chart": {
+        "count": 20,
+        "added": [
+          "view-0136"
+        ],
+        "lost": [
+          "view-0048"
+        ]
+      },
+      "base-qwen": {
+        "count": 18,
+        "added": [
+          "view-0108"
+        ],
+        "lost": [
+          "view-0048",
+          "view-0117",
+          "view-0180"
+        ]
+      },
+      "base-muse": {
+        "count": 17,
+        "added": [],
+        "lost": [
+          "view-0048",
+          "view-0117",
+          "view-0180"
+        ]
+      },
+      "trained-muse": {
+        "count": 18,
+        "added": [
+          "view-0136"
+        ],
+        "lost": [
+          "view-0048",
+          "view-0117",
+          "view-0180"
+        ]
+      },
+      "base-inkling": {
+        "count": 18,
+        "added": [],
+        "lost": [
+          "view-0048",
+          "view-0117"
+        ]
+      },
+      "trained-inkling": {
+        "count": 17,
+        "added": [],
+        "lost": [
+          "view-0048",
+          "view-0117",
+          "view-0180"
+        ]
+      },
+      "consensus": {
+        "count": 20,
+        "added": [
+          "view-0136",
+          "view-0189"
+        ],
+        "lost": [
+          "view-0048",
+          "view-0117"
+        ]
+      }
+    }
+  }
+}
