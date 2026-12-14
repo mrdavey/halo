@@ -52,7 +52,7 @@ finetune:
   generated_with: []
   eval_command: python competition/tess-review/score.py "$MODEL" "$SEED"
   eval_data: https://huggingface.co/datasets/daveytea/halo-tess-review/tree/main/panel
-  post: ''
+  post: https://x.com/daveytea/status/2132270528451002765
 partner:
   used: >-
     Modal ran one H100 for Halo training ($0.2491), paired vLLM inference ($0.3866)
@@ -60,7 +60,8 @@ partner:
   url: https://github.com/mrdavey/halo/blob/codex/qwen4b-release/competition/tess-review/modal_entry.py
   video: ''
 final_review: false
-trajectories: []
+trajectories:
+- competition/halo-qwen-trajectories.tar.gz
 builds_on:
 - Qwen/Qwen3.5-4B, revision 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a (https://huggingface.co/Qwen/Qwen3.5-4B)
 - White Circle Halo 1.3.0, Hopper and vLLM 0.32.0 images (https://github.com/whitecircle/halo)
@@ -94,7 +95,9 @@ notes: >-
   shards and changes only paths. Use Qwen/Qwen3.5-4B or daveytea/halo-tess-qwen35-4b as MODEL.
   Run python competition/tess-review/compare.py for paired inference.
   A separate H200 verification gave mean AUC 0.6440 to 0.9341 and passed 71 transfer binaries after training.
-  Session logs include private research and are excluded. No trajectory-based award claimed.
+  The partial, redacted Codex export follows the project from the first brief through
+  benchmark design, Qwen training, the separate TIC follow-up and release checks.
+  It omits private details, unrelated work and sensitive tool output.
 limitations: >-
   Logistic regression scored 0.9863. The independent test lost one planet at the fixed cutoffs.
   On a separate 197-star diagnostic at seed 43, both Qwen versions kept 31 of 33 planets,

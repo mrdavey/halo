@@ -38,6 +38,10 @@ Halo 1.3.0 on one Modal H100 took 3.24 minutes for training at seed 42, batch 1,
 
 [Qwen](https://huggingface.co/Qwen/Qwen3.5-4B), [Halo](https://github.com/whitecircle/halo), [TESS](https://archive.stsci.edu/missions-and-data/tess) and [ExoMiner++](https://doi.org/10.5281/zenodo.15466293). [Software, imagery and versions](submission.yaml) · [Interactive writeup](https://huggingface.co/spaces/daveytea/halo-search)
 
+[X thread](https://x.com/daveytea/status/2132270528451002765) · [Sanitised Codex sessions](halo-qwen-trajectories.tar.gz)
+
+The selected sessions cover the first brief, benchmark design, Qwen training, the separate TIC follow-up and verification.
+
 ## Limits
 
 Logistic regression ranked highest at 0.9863. With 20 reviews, it and the Qwen-assisted list each kept 17 planets. Qwen needs supplied event times. The TIC forecast used a separate source model and timing fit. The source remains unresolved.
