@@ -6,7 +6,7 @@
 - Model: `meta-models/Muse-Glimmer-30B`
 - Best-use tracks: none
 - Team lead: @mrdavey
-- Public fork branch: `codex/muse-release` in `mrdavey/halo`
+- Branch of the public fork that holds the final code: `codex/muse-release` in `mrdavey/halo`
 
 ## What changed and why
 
@@ -14,7 +14,7 @@ A survey may have numerical measurements for training and only images for review
 
 ## Result
 
-Across 32 known planets and 32 eclipsing binaries, Muse ranked the planet higher in **666 of 1,024 chart comparisons**, up from 411. Chart ROC AUC rose from **0.5479 to 0.7573**. The paired 95% bootstrap interval for the gain was +0.0742 to +0.3501. We ran the released BF16 scorer at batch one in six fresh processes on a B300. Seeds 43, 44 and 45 agreed for both arms. Each used the same stars and fitted adapter. The original exploratory run was 0.5479 to 0.7607. Each chart received the difference between the A and B answer logits.
+Across 32 known planets and 32 eclipsing binaries, Muse ranked the planet higher in **666 of 1,024 chart comparisons**, up from 411. Counting ties as half, chart ROC AUC rose from **0.5479 to 0.7573**. The paired 95% bootstrap interval for the gain was +0.0742 to +0.3501. We ran the released BF16 scorer at batch one in six fresh processes on a B300. Seeds 43, 44 and 45 agreed for both arms. Each used the same stars and fitted adapter. The original exploratory run was 0.5479 to 0.7607. Each chart received the difference between the A and B answer logits.
 
 | Check | Base | Tuned |
 |---|---:|---:|
@@ -30,7 +30,7 @@ Across 32 known planets and 32 eclipsing binaries, Muse ranked the planet higher
 python competition/muse-review/train.py
 ```
 
-The Halo 1.3.1 job logged 305 seconds from start to completion, including 25.81 seconds in the trainer. [Reproduction commands](muse-review/README.md) · [Interactive writeup](https://huggingface.co/spaces/daveytea/halo-muse-tess)
+The Halo 1.3.1 job on one Modal B300 logged 305 seconds from start to completion, including 25.81 seconds in the trainer. [Reproduction commands](muse-review/README.md) · [Interactive writeup](https://huggingface.co/spaces/daveytea/halo-muse-tess)
 
 ## What it builds on
 

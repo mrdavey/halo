@@ -57,7 +57,7 @@ partner:
   used: ''
   url: ''
   video: ''
-final_review: false
+final_review: true
 trajectories:
 - competition/halo-muse-trajectories.tar.gz
 builds_on:
@@ -77,10 +77,13 @@ artifacts:
 agents:
 - {name: Codex, model: GPT-6}
 notes: >-
+  In each paired chart run, outright wins rose from 411 to 666 of 1,024.
+  Ties fell from 300 to 219. The headline ROC AUC gives each tie half credit.
   Log start to completion was 305 seconds, including preparation. The trainer recorded
   25.81 seconds. Pass meta-models/Muse-Glimmer-30B or daveytea/halo-muse-glimmer-tess
   as MODEL. Each chart run used separate base and adapter processes. Use this
-  scorer for each judge seed. The partial, redacted Codex export covers the first brief,
+  scorer for each judge seed. Run from the fork root with PYTHONPATH="$PWD".
+  The partial, redacted Codex export covers the first brief,
   the shared TESS benchmark, model selection and paired reruns. It omits private
   details, unrelated work and sensitive tool output. The original 12 December cloud
   training conversation was unavailable. See training.json and chart-repeats.json
