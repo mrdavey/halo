@@ -1,5 +1,6 @@
 """Regression checks for model selection, score provenance and split isolation."""
 
+import hashlib
 import json
 import re
 import tempfile
@@ -16,6 +17,16 @@ from train import prepare
 
 
 class MuseTests(unittest.TestCase):
+    def test_release_pairs_the_public_post_with_the_reviewed_archive(self):
+        manifest = yaml.safe_load((HERE.parent / "submission.yaml").read_bytes())
+        self.assertEqual(manifest["finetune"]["post"], "https://x.com/daveytea/status/2132270603185123447")
+        self.assertEqual(manifest["trajectories"], ["competition/halo-muse-trajectories.tar.gz"])
+        archive = HERE.parent.parent / manifest["trajectories"][0]
+        self.assertEqual(
+            hashlib.sha256(archive.read_bytes()).hexdigest(),
+            "e6e45ed7eb256d3a7db4cff2ead49b77bbcbaf8bb347cbaa7b8915e2626b8aa4",
+        )
+
     def test_replay_matches_measured_manifest_including_regression_and_native_ties(self):
         rec = report()
         self.assertEqual(rec, read("graded.json"))

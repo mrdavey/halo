@@ -36,6 +36,10 @@ The Halo 1.3.1 job logged 305 seconds from start to completion, including 25.81 
 
 [Meta Muse Glimmer](https://huggingface.co/meta-models/Muse-Glimmer-30B), [Halo](https://github.com/whitecircle/halo), [TESS SPOC](https://archive.stsci.edu/missions-and-data/tess), [ExoMiner++](https://doi.org/10.5281/zenodo.15466293) and our shared TESS chart pipeline. [Versions and credits](submission.yaml)
 
+[Muse on X](https://x.com/daveytea/status/2132270603185123447) · [Sanitised Codex sessions](halo-muse-trajectories.tar.gz)
+
+The selected sessions cover the first brief, the shared benchmark, model selection and paired reruns. The original cloud training conversation was unavailable. See the [training record](muse-review/evidence/training.json).
+
 ## Limits
 
 We selected this result after comparing several models. The intervals are unadjusted. Numerical prompts produced ties after training. On the separate 197-star check, logistic regression alone kept 17 planets in 20 reviews and 20 in 25. General skills remain untested.

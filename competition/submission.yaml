@@ -52,13 +52,14 @@ finetune:
   generated_with: []
   eval_command: python competition/muse-review/score.py "$MODEL" "$SEED"
   eval_data: https://huggingface.co/datasets/daveytea/halo-muse-tess/tree/main/panel
-  post: ''
+  post: https://x.com/daveytea/status/2132270603185123447
 partner:
   used: ''
   url: ''
   video: ''
 final_review: false
-trajectories: []
+trajectories:
+- competition/halo-muse-trajectories.tar.gz
 builds_on:
 - Meta Muse Glimmer 30B, revision 1297fd7dfeac4598948a5d15886968435c81c2b7 (https://huggingface.co/meta-models/Muse-Glimmer-30B)
 - White Circle Halo 1.3.1, stock Muse template and Blackwell image (https://github.com/whitecircle/halo)
@@ -79,8 +80,11 @@ notes: >-
   Log start to completion was 305 seconds, including preparation. The trainer recorded
   25.81 seconds. Pass meta-models/Muse-Glimmer-30B or daveytea/halo-muse-glimmer-tess
   as MODEL. Each chart run used separate base and adapter processes. Use this
-  scorer for each judge seed. Private research sessions are excluded. No overall
-  trajectory award claimed.
+  scorer for each judge seed. The partial, redacted Codex export covers the first brief,
+  the shared TESS benchmark, model selection and paired reruns. It omits private
+  details, unrelated work and sensitive tool output. The original 12 December cloud
+  training conversation was unavailable. See training.json and chart-repeats.json
+  for the recorded fit and its three paired evaluations.
 limitations: >-
   Retrospective analysis selected after comparing six numerical models and four
   image-capable models. No multiplicity adjustment or independent replication.
