@@ -59,7 +59,7 @@ partner:
     and a separate weaker-signal test ($0.1333). A shared volume let both evaluations reuse the same adapter.
   url: https://github.com/mrdavey/halo/blob/codex/qwen4b-release/competition/tess-review/modal_entry.py
   video: ''
-final_review: false
+final_review: true
 trajectories:
 - competition/halo-qwen-trajectories.tar.gz
 builds_on:
@@ -94,6 +94,10 @@ notes: >-
   Training time is the original Halo subprocess, excluding staging. The launcher restores the same
   shards and changes only paths. Use Qwen/Qwen3.5-4B or daveytea/halo-tess-qwen35-4b as MODEL.
   Run python competition/tess-review/compare.py for paired inference.
+  At the fixed transfer cutoffs, binary false alarms fell by 53% and the review list
+  shrank from 185 to 103 stars (44%). In the separate TIC 288228837 study, nine dips
+  predicted ten windows two years later. All ten showed dips. We published 30 observing
+  windows to help identify the source. These observations do not establish a planet.
   A separate H200 verification gave mean AUC 0.6440 to 0.9341 and passed 71 transfer binaries after training.
   The partial, redacted Codex export follows the project from the first brief through
   benchmark design, Qwen training, the separate TIC follow-up and release checks.

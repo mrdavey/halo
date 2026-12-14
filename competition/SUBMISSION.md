@@ -22,7 +22,7 @@ Mean ROC AUC rose from **0.6440 to 0.9329**. The paired 95% interval for the gai
 | 44 | 0.64404296875 | 0.9326171875 |
 | 45 | 0.64404296875 | 0.92919921875 |
 
-On 197 other stars, Qwen flagged **53% fewer eclipsing binaries** (154 to 72) while keeping 31 of 33 known planets in both runs. The review list shrank 44%, from 185 stars to 103. The two lists missed different planets.
+On 197 other stars, Qwen flagged **53% fewer eclipsing binaries** (154 to 72) while keeping 31 of 33 known planets in both runs. That left 103 stars to review instead of 185, a 44% reduction. The two lists missed different planets.
 
 In a [separate follow-up study](https://mrdavey.github.io/halo/qwen/#tic-288228837), we used nine dips from an existing TESS alert near TIC 288228837 to forecast ten windows in a visit two years later. All ten showed a dip. We published [30 observing windows](https://mrdavey.github.io/halo/qwen/tic-288228837-observer.html) for identifying the source.
 
@@ -32,7 +32,7 @@ In a [separate follow-up study](https://mrdavey.github.io/halo/qwen/#tic-2882288
 python competition/tess-review/train.py
 ```
 
-Halo 1.3.0 on one Modal H100 took 3.24 minutes for training at seed 42, batch 1, four accumulation steps and one epoch. The [recipe and commands](tess-review/README.md) cover the two images. Run `python competition/tess-review/compare.py` for the paired scores or `python competition/tess-review/verify.py` for a CPU replay.
+Halo 1.3.0 on one Modal H100 took 3.24 minutes for training at seed 42, batch 1, four accumulation steps and one epoch. The [TileLang setup, recipe and commands](tess-review/README.md) cover the two images. Run `python competition/tess-review/compare.py` for the paired scores or `python competition/tess-review/verify.py` for a CPU replay.
 
 ## What it builds on
 
